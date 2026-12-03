@@ -1,0 +1,180 @@
+<!-- Draft v2 (2026-12-04). [ ] = not built yet. No numbers, install commands or usage examples until they exist. -->
+
+<h1 align="center">Taste Engineering</h1>
+
+<p align="center">
+  <strong>Ask for taste. Draw the fence. Hand over the rest.</strong>
+</p>
+
+<p align="center">
+  <em>Better models, fewer rules, more checks.</em>
+</p>
+
+<p align="center">
+  <!-- [ ] badges: license · release · works with Claude Code / Codex -->
+  <strong>English</strong> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
+</p>
+
+---
+
+Taste Engineering is a method, and a set of skills, for handing work to coding agents. People keep **intent, accountability and taste**; execution goes to agents that keep getting better. A person draws only the lines that would be fatal to cross, and the agent finds its own way inside them. Where those lines go differs by product and by person, so this repository fixes the **questions**, not the answers. When the model changes, try deleting the route instructions, and fill that space with goals and checks.
+
+> Taste Engineering does not replace your harness. Tests, CI and permissions stay. What this repository offers is a **way to decide which parts to keep and which to drop**. It does not decide your taste for you either. It asks the questions and records your answers.
+
+## Why
+
+The way we work with agents has kept moving toward building more. Tune the prompt, fill the context, wrap a harness around it, run it in a loop. But the patches laid down for weaker models stay in place when stronger ones arrive. Rules pile up and nobody takes them out.
+
+And when you hand off work without much direction, the same things keep coming back. A safe structure, safe names, safe decisions. Nothing wrong, but nothing yours. That is not a shortage of model. It is the most likely answer you get when **intent** is in short supply.
+
+More rules only nudge that most-likely answer a little. What is missing is information. What can this person not stand? Where does "fatal" start? When something is unclear, do they want to be asked, or do they want a guess? That information is **taste**, and only a person can supply it.
+
+As models improve, failures show up less in execution and more in the handoff of intent.
+
+| Where intent broke | Example | What fixes it |
+|---|---|---|
+| Person → person | A planner and an engineer read "keep it simple" differently | Agreement |
+| Person → agent | "Clean this up" could mean delete or rename | Agreement |
+| Agent execution | The agent misses an existing function and writes a new one | Route instructions, the next model |
+
+Rules can only fix the last row.
+
+## The questions
+
+The core of Taste Engineering is the questions below. The answers are yours.
+
+0. **Whose taste is this?** Yours alone, your team's, your company's? When layers overlap, which layer draws the fence and which decides what happens inside it?
+1. **What cannot be undone?** Deleted data, a sent email, a published post, money that left, a leaked key.
+2. **Where does the same mistake hurt more?** A bug in your own script versus a bug on a screen customers use. A wrong number in research notes versus a wrong number in a report.
+3. **Which failure do you hate more?** Being asked needlessly, or not being asked and getting something plausibly wrong.
+4. **When something inside the fence is unclear?** Guess and mark the guess, or stop and ask.
+5. **What must the agent check with you before doing?** Decide by kind of work, by whether it can be undone, or by who asked for it.
+6. **When the same mistake repeats, what changes?** More instructions, a structural block, or waiting for the next model.
+7. **After how many repeats does a record become a rule?**
+8. **When do route instructions get deleted?** Every time the model changes, or when they get in the way?
+
+Examples of different answers are collected in [`docs/answers/`](docs/answers/). Taste Engineering should still work if you answer the exact opposite way.
+
+## Alone, team, company
+
+The questions stay the same. Who answers them, and what the fence looks like, changes.
+
+| | Alone | Team | Company |
+|---|---|---|---|
+| Who answers on taste | You | Team defaults, then each person within them | Whoever owns policy, then teams and people within it |
+| Example fences | Wiping data, exposing a secret key | Other people's code, shared branches, shared environments | Customer money, personal data, production releases, regulation |
+| What's hard | Answers stay blank | Tastes collide | The fence grows thick and the inside gets narrow |
+
+When layers overlap, **the upper layer draws the fence and the lower layer sets the taste inside it**. The company draws the lines that must not be crossed, the team agrees on how it works, and each person balances asking and guessing within that. Once an upper layer starts deciding a lower layer's taste, you are back to piling up rules.
+
+## What to cut, what to grow
+
+What sits outside the agent comes in three kinds, and each has a different fate as models improve.
+
+| Layer | Example | As models improve |
+|---|---|---|
+| **Route instructions** | "Read this file first, then do it in this order", forced output formats | Cut. They patched model weaknesses, so they depreciate |
+| **Fences** | Confirmation before irreversible actions, permission scopes, secret protection | Keep. A smarter model does not make crossing them any less fatal |
+| **Goals and checks** | Verifiable done criteria, tests, feedback the agent can act on | **Grow.** The bigger the work you hand off, the more it is worth knowing what success is and how to check it |
+
+Cutting alone is only half of it. The space left by route instructions gets filled with goals and checks. Erase the lane markings, keep the guardrails, add a navigation system and mirrors.
+
+## Goal or drive
+
+There are two ways to hand off work.
+
+- **Goal (agree up front):** Set the destination and done criteria, then let it run to the end. It costs no human time, but if it drifts from your intent, you only find out at the end.
+- **Drive (agree along the way):** Look at results as you go and steer. It costs human time, but you see drift right away.
+
+A goal cuts both ways. With solid agreement it is the cheapest option. With fuzzy agreement it is the most expensive way to be wrong.
+
+| Kind of work | Fits |
+|---|---|
+| Done is verifiable and taste matters little (bug fixes, migrations, refactors) | Goal |
+| Taste changes the result a lot (screens, copy, new products) | Drive |
+| A mix of both | Drive briefly to settle the forks, lock them in, then run a goal |
+
+## Principles
+
+What remains no matter how you answer the questions.
+
+- **Write your taste down.** Taste that lives only in your head does not exist for the agent. With blank answers, the result falls back to the most likely answer.
+- **Separate fences from routes.** A fence is a line you must not cross; a route is how you get there. Fences stay, route instructions depreciate. Don't keep them in the same drawer.
+- **Fences in structure, routes in prose.** Put fences in forms that cannot be ignored: tests, permissions, confirmation steps. A fence written only in prose will be crossed someday.
+- **Fail small, fail short.** Don't try to prevent every failure inside the fence. Shrink how far it spreads and how long it takes to undo.
+- **Agree before you start.** The same question is cheap before work starts and expensive halfway through.
+- **Show what you don't know.** Whether the agent asks or guesses, the result must separate what was checked from what was guessed.
+- **Asking well is the skill.** A good agent is not one that always gets it right; it knows where to ask and where to move on. Ask when the stakes of the ambiguity are high, move on when they are low.
+- **Record first, rule later.** A single mistake just gets recorded as it happened. It becomes a rule only when it repeats, does real damage, and can be blocked structurally. Even then, tests and permissions come first; adding one more line of instructions comes last.
+- **No human relays.** The moment a person listens and rewrites, intent leaks. Pass context on as the original.
+- **When the model changes, try deleting.** If the result is the same without a route instruction, that instruction has outlived its use.
+
+## What it can't do
+
+- **It won't decide your taste for you.** With blank answers, the result falls back to the most likely answer.
+- **It won't draw your fence for you.** What counts as fatal is decided by someone who knows the product.
+- **It won't make a weak model strong.** It only lets a strong model run with fewer ties.
+- **It won't replace agreement between people.** Intent broken between people has to be fixed by people.
+
+## When to use it, when not to
+
+Use it when:
+- You often hand agents multi-step work
+- The same kind of mistake keeps coming back and you wonder whether to write more rules
+- A new model is out and you wonder whether your old instructions still belong
+- Agent rules on your team or company only ever grow
+
+Skip it for:
+- Short questions you ask once
+- Very early experiments where you don't yet know what is fatal
+
+## Skills
+
+<!-- [ ] Not built yet. Comes in v0.1. -->
+
+| Skill | What it does | Status |
+|---|---|---|
+| `taste-forks` | Asks fork-in-the-road questions and records your defaults | Planned |
+| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | Planned |
+| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | Planned |
+| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | Planned |
+| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | Planned |
+
+## How to steer it
+
+<!-- [ ] Fill in once the skills exist. Only prompts users actually type (like FableCodex's "How Users Control It"). -->
+
+## Measured
+
+<!-- [ ] No numbers yet. Do not make any up. -->
+
+There are no numbers to publish yet. Once `erase-test` exists, it will run the same set of tasks with and without route instructions and count:
+
+- Times the agent asked needlessly
+- Times it should have asked but guessed wrong instead (weighted more heavily)
+- Whether the result matched intent (judged by the person who owns the work)
+
+Skills that don't win get deleted.
+
+## Install
+
+<!-- [ ] Fill in once the skills exist: Claude Code marketplace, Codex plugin, one-line prompt install -->
+
+## Contributing
+
+We welcome **your answers** more than more questions. Add your own to `docs/answers/`, and together we can see which questions actually split people at the forks.
+
+## Source Notes
+
+This is not a new theory. It brings together ideas that were already out there, as a position that has been run in practice. The ideas were restated, not copied.
+
+- Birgitta Böckeler, [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html) (martinfowler.com, 2026-04). The split between controls that steer before the agent acts (guides) and controls that check after (sensors), and the gaps left when only one exists. "Grow goals and checks" comes from here. The article recommends strengthening controls when issues recur and does not discuss cutting them as models improve; that part is what we add.
+- Jaya Simha Reddy Nandyala, Prabina Pani, [Engineering the harness](https://thoughtworks.com/insights/blog/architecture/engineering-the-harness-a-practical-pattern-for-reliable-coding-agents) (Thoughtworks, 2026-09). Every rule should trace to a real need (a past failure, a security requirement); a warning against rule bloat; pruning outdated constraints as models improve; moving repeatedly ignored prose rules into mechanical enforcement; human gates only for irreversible, high-blast-radius decisions. Cutting and fences point the same way as this piece. What we add is the questions that elicit taste, the goal/drive split, and a way to measure what deleting does.
+- Nenad Tomašev, Matija Franklin, Simon Osindero, [Intelligent AI Delegation](https://arxiv.org/abs/2602.11865) (arXiv, 2026-02). Delegation is not splitting up tasks but transferring authority, responsibility and accountability, and it needs clear roles and boundaries, clear intent, and mechanisms for trust.
+- Rich Sutton, [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html) (2019). Knowledge people build in helps in the short term but loses to general methods that use computation and learning. The basis for route instructions depreciating.
+- [Mission-type tactics](https://en.wikipedia.org/wiki/Mission-type_tactics) and commander's intent. Hand over intent and constraints, not methods, while accountability stays with the one who delegated.
+- "We delete what loses" from [garrytan/gstack](https://github.com/garrytan/gstack). The stance that skills which don't win get deleted.
+
+## License
+
+[MIT](LICENSE)
