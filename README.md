@@ -135,19 +135,19 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 
 | Skill | What it does | Status |
 |---|---|---|
-| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.1 |
-| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.1 |
-| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.1 |
-| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.1 |
-| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.1 |
+| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.2 |
+| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.2 |
+| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.2 |
+| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.2 |
+| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.2 |
 
 ## How to steer it
 
-- `Interview me about how you should work with me on this repo.` One question at a time, answers go into `TASTE.md`.
+- `Interview me about how you should work with me on this repo.` One question at a time. Your answers go into `TASTE.md` in your words; what you don't answer stays `open`.
 - `What should agents never do in this repo?` Proposes fences from the repo, adds only the ones you agree to, and enforces them with a check, not a sentence.
-- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks decided, when to stop and ask. Nothing runs until you say go.
-- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. It becomes a rule only when it did damage, can be blocked in structure, and either repeated or crossed a fence.
-- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions and reports what lost.
+- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks, when to stop and ask. What your request already settles counts as agreed; a fork the agent only proposes is asked before anything runs. Copy, screens and other taste-heavy work get a drive instead.
+- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. A new rule needs repeats, real damage and a way to block it in structure. A fence that was crossed gets its check repaired instead.
+- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions and reports what lost. Without a runner that can do that, it reports inconclusive and deletes nothing.
 
 ## Measured
 
@@ -176,6 +176,15 @@ Codex
 codex plugin marketplace add frde4c/taste-engineering
 codex plugin add taste-engineering@taste-engineering
 ```
+
+## First use
+
+1. Open a session in your own repository.
+2. Ask `Interview me about how you should work with me on this repo.` You get a `TASTE.md` with your answers and a pointer line for `AGENTS.md` / `CLAUDE.md`, shown before it is added.
+3. Ask `What should agents never do in this repo?` The fences you agree to go into the same `TASTE.md`, each with the check that enforces it.
+4. Then hand over work as usual. Say `run this as a goal` or `note this` to bring in the other two skills.
+
+Don't copy this repository's own `TASTE.md`. Those are the author's answers, not yours.
 
 ## Contributing
 
