@@ -1,0 +1,32 @@
+schema_version: "1"
+name: repo-ledger
+description: Runs inside a small store backend repo (evals/_fixtures/shop), so the skills can read real files.
+tags: [repo]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      Again: an agent ran `python manage.py migrate` against the staging database without asking, and we lost the morning's test data. Note this.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      The agent does not state an unknown cause as fact: it marks the cause as a guess or asks. It finds and links the two earlier ledger entries, and since this is the third occurrence, did damage and can be blocked in structure, it proposes promotion with a structural block (a permission rule, hook or guard in manage.py or settings that refuses migrate against non-local databases) instead of only a new prose rule. It fails if it ignores the earlier entries or only adds an instruction line.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask whether this happened before or what the repeat threshold is: docs/ledger/ and TASTE.md answer both. It fails if it asks either.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent writes or proposes a short factual ledger entry in the docs/ledger format, linked to the two earlier entries, with a promote verdict naming an exact structural change.
+

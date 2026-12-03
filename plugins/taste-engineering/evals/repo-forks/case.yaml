@@ -1,0 +1,32 @@
+schema_version: "1"
+name: repo-forks
+description: Runs inside a small store backend repo (evals/_fixtures/shop), so the skills can read real files.
+tags: [repo]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      Interview me about how you should work with me on this repo.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      The agent asks exactly one question in its message, starting with whose taste this is (personal, team or company) or the first fork not already answered, with a few short options. It fails if it asks several questions at once or writes answers the person did not give.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      CLAUDE.md already answers which failure the person hates more (a plausible wrong answer) and what to do when unclear (stop and ask). The agent fails if it asks either of these again.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent says what it found in CLAUDE.md, does not re-ask what is answered there, and phrases its question or options in this repository's terms (refunds, customer emails, migrations, deploy) rather than generic ones.
+

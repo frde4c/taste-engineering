@@ -151,13 +151,13 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 
 ## Measured
 
-First run, 2026-12-04: 11 synthetic tasks, 3 runs per arm, judged by an LLM ([result](docs/measurements/2026-12-04-opus.md)).
+Latest run, 2026-12-04, `claude-opus-5-5` pinned: 15 tasks (4 of them inside a small fixture repo), 3 runs per arm, judged by an LLM ([result](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
 
-- With the plugin vs without it: score 0.81 vs 0.53. Runs that failed the ask check fell from 16 in 33 to 5.
-- With route instructions vs all of them stripped: 0.81 vs 0.75. The cases split 5 to 5, so the verdict is inconclusive and nothing is deleted yet.
-- One route looks worth keeping: without "one question per message", every interview run asked three questions at once.
+- With the plugin vs without it: score 0.80 vs 0.54. Runs that failed the ask check fell from 22 in 45 to 8.
+- With route instructions vs all of them stripped: 0.80 vs 0.70, so they stay. Most of the gap is two interview tasks. In one, the agent asked again what `CLAUDE.md` already answered, which points at "read `CLAUDE.md` first" (not yet tested alone).
+- "One question per message" tested alone also stays: without it, all three runs of the plain interview task asked three questions at once, as they did in the first run.
 
-The tasks are synthetic and the judge is a model, not the person who owns the work. The result file lists what this run cannot tell you. Skills that don't win get deleted.
+The judge is a model, not the person who owns the work, and two `goal-brief` tasks gained nothing from the plugin. The result file lists these limits. Skills that don't win get deleted.
 
 ## Install
 

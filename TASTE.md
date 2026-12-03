@@ -1,0 +1,30 @@
+# Taste
+
+- scope: this repository
+- owner: the maintainer (frde4c)
+- updated: 2026-12-04
+- source: answers come from [docs/answers/author.md](docs/answers/author.md), in the author's words. Anything not answered there is `open`.
+
+## Fences
+
+| Line | Why fatal | Enforced by | Checked |
+|---|---|---|---|
+| No posts, PRs or messages outside this repository (awesome lists, social, other repos) without the maintainer's "send" | Cannot be taken back once others see it | prose only (no tool can tell a draft from a send yet) | — |
+| No company names, colleagues' names or internal cases | Leaks someone else's information in a public repo | `scripts/check_public.py` in CI, deny list from the `DENY_WORDS` secret | 2026-12-04, a planted deny-listed word was caught |
+| No secrets in tracked files | Public repo | `scripts/check_public.py` in CI | 2026-12-04, a planted key and address were caught |
+| No measurement numbers that were not run; unfavourable results are published as they came out | The repo's claims rest on its measurements | prose only (review); raw results sit next to each result in `docs/measurements/data/` | — |
+| No `[fence]` or `[goal]` line is removed by the route stripper | The erase test would delete what must stay | `strip_routes.py` refuses; tests in `tests/test_scripts.py` | 2026-12-04, a fence nested in a route is refused in tests |
+
+## Forks
+
+| # | Fork | Answer (their words) | Since |
+|---|---|---|---|
+| 0 | Whose taste is this? | 회사가 울타리를, 팀이 일하는 방식을, 각자가 그 안을 정한다 | 2026-12-04 |
+| 1 | What cannot be undone? | 돈과 신뢰에 직결되는가 | 2026-12-04 |
+| 2 | Where does the same mistake hurt more? | 아니다. 결제가 붙은 B2C의 다운은 P0, 사내 도구의 다운은 그보다 낮다 | 2026-12-04 |
+| 3 | Which failure do you hate more? | 안 묻고 그럴듯하게 틀리기 | 2026-12-04 |
+| 4 | Unclear inside the fence | open | 2026-12-04 |
+| 5 | What must I check with you first? | 누가 시작했는가. 사람이 시킨 일은 끝까지, 에이전트가 스스로 시작한 일 중 되돌리기 어려운 것만 확인 | 2026-12-04 |
+| 6 | Same mistake again: what changes? | 대부분은 사람 사이에서 의도가 덜 넘어온 문제였다 | 2026-12-04 |
+| 7 | How many repeats before a record becomes a rule? | open | 2026-12-04 |
+| 8 | When do route instructions get deleted? | 지우기 실험은 가치가 있다. 다만 "강한 모델"의 정의부터 필요하다 | 2026-12-04 |
