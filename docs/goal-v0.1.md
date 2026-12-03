@@ -59,6 +59,21 @@ goal을 돌리기 전에 정한다. 정하지 않은 갈림길을 만나면 추�
 - 시험 과제가 10건에 못 미치거나, 공개해도 되는지 애매할 때
 - erase-test 첫 결과가 "길 안내가 있는 쪽이 낫다"로 나와서, README 주장과 어긋날 때
 
+## v0.1 결과 (2026-12-04)
+
+| # | 조건 | 결과 | 근거 |
+|---|---|---|---|
+| 1 | 스킬 실물 | 통과 | 빈 `CLAUDE_CONFIG_DIR`·`CODEX_HOME`에서 마켓플레이스 추가와 설치를 실제로 돌림. `claude plugin validate --strict` 통과 |
+| 2 | 규칙 라벨 | 통과 | `check_labels.py` CI 단계 |
+| 3 | route 만료 조건 | 통과 | 같은 검사가 `delete when:` 없는 route를 막음 |
+| 4 | erase-test 첫 측정 | 통과 | [docs/measurements/2026-12-04-opus.md](measurements/2026-12-04-opus.md). 길 안내 묶음 판정은 보류로 나왔고 그대로 실었다 |
+| 5 | README 일치 | 통과 | v0.1 범위의 "[ ]" 없음 |
+| 6 | 다국어 동기화 | 통과 | `check_i18n.py`가 블록 순서·링크·명령 코드까지 비교 |
+| 7 | 공개 전 점검 | 통과(방식 변경) | 금지어는 저장소에 두지 않고 secret으로 CI에 넣는다. [ledger A1](ledger/2026-12-04-v0.1-autonomous-calls.md) |
+| 8 | 자기 적용 | 통과 | `docs/ledger/` 두 건 |
+
+리뷰: Codex(gpt-6-astra)와 두 차례 교차 리뷰. 지적 25건(1차 18, 2차 7) 중 반영하지 않은 것은 "Markdown 파서 전체를 쓰라"는 권고 하나다. 라벨 규칙을 좁혀(항목 맨 앞, 문단·표는 지시가 아님) 반례 테스트로 막았다.
+
 ## v0.1 다음 (지금은 하지 않는다)
 
 - 모델이 바뀔 때마다 erase-test 재측정

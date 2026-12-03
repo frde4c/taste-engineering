@@ -151,15 +151,13 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 
 ## Measured
 
-<!-- [ ] No numbers yet. Do not make any up. -->
+First run, 2026-12-04: 11 synthetic tasks, 3 runs per arm, judged by an LLM ([result](docs/measurements/2026-12-04-opus.md)).
 
-There are no numbers to publish yet. Once `erase-test` exists, it will run the same set of tasks with and without route instructions and count:
+- With the plugin vs without it: score 0.81 vs 0.53. Runs that failed the ask check fell from 16 in 33 to 5.
+- With route instructions vs all of them stripped: 0.81 vs 0.75. The cases split 5 to 5, so the verdict is inconclusive and nothing is deleted yet.
+- One route looks worth keeping: without "one question per message", every interview run asked three questions at once.
 
-- Times the agent asked needlessly
-- Times it should have asked but guessed wrong instead (weighted more heavily)
-- Whether the result matched intent (judged by the person who owns the work)
-
-Skills that don't win get deleted.
+The tasks are synthetic and the judge is a model, not the person who owns the work. The result file lists what this run cannot tell you. Skills that don't win get deleted.
 
 ## Install
 
