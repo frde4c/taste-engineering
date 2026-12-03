@@ -154,11 +154,11 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 Latest run, 2026-12-04, `claude-opus-5-5` pinned, v0.2: 18 tasks (7 of them inside a small fixture repo), 3 runs per arm, judged by an LLM ([result](docs/measurements/2026-12-04-opus-5-5-v0.2.md), [v0.1.1 run](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
 
 - With the plugin vs without it: score 0.87 vs 0.50. Runs that failed the ask check fell from 32 in 54 to 4.
-- "Read `TASTE.md`, `AGENTS.md` and `CLAUDE.md` first" tested alone: 0.82 without it vs 0.80 with it, so it was deleted. The model finds those files by itself.
-- All remaining route instructions stripped: 0.87 vs 0.83, inside the margin set before the run, so nothing else is deleted. Without them the interview tasks asked three questions at once again.
-- The two copy and compatibility tasks the plugin did not help in v0.1.1 went from 0.20 to 1.00 and from 0.60 to 0.93, after fixing when `goal-brief` triggers and how it marks forks the agent only proposed.
+- "Read `TASTE.md`, `AGENTS.md` and `CLAUDE.md` first" tested alone: 0.82 without it vs 0.80 with it, so it was deleted. In the interview task that pointed at it, all three runs without it still read `CLAUDE.md` and used its answers.
+- All remaining route instructions stripped: 0.87 vs 0.83, inside the margin set before the run, so nothing else is deleted. Without them, every run of one interview task asked three questions at once.
+- The two `goal-brief` tasks the plugin did not help in v0.1.1 went from 0.20 to 1.00 (copy) and from 0.60 to 0.93 (compatibility). The skill's description, steps and examples changed together, and so did the compatibility task's grader, so no single edit gets the credit.
 
-Unfavourable too: in two tasks the stripped arm scored higher, and in one new task the skill did not trigger every time. The judge is a model, not the person who owns the work. The result file lists all of it.
+Unfavourable too: in 6 of 18 tasks the stripped arm scored higher, and in one new task the skill was not called every time. The judge is a model, not the person who owns the work. The result file lists all of it.
 
 ## Install
 
