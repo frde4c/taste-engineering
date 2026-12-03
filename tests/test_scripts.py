@@ -129,3 +129,25 @@ class Labels(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CheckPublicTest(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_public
+        self.scan = check_public.scan
+
+    def test_real_email_is_flagged(self):
+        self.assertEqual(self.scan("write to someone" + "@" + "company.io today", []), ["email address"])
+
+    def test_allowed_domain_passes(self):
+        self.assertEqual(self.scan("fixture@example.com", []), [])
+
+    def test_escaped_newline_before_decorator_is_not_an_email(self):
+        self.assertEqual(self.scan('"x = 1\\n@pytest.fixture\\ndef f():"', []), [])
+
+    def test_api_key_is_flagged(self):
+        self.assertEqual(self.scan("key sk-" + "a" * 24, []), ["API key"])
+
+    def test_real_email_after_escaped_newline_is_flagged(self):
+        self.assertEqual(self.scan('"line\\nsomeone' + '@' + 'company.io"', []), ["email address"])

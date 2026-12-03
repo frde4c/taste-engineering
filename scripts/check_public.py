@@ -41,6 +41,8 @@ def deny_words():
 
 
 def scan(text, deny):
+    # Escaped whitespace in JSON ("\\n@pytest.fixture") must not glue onto an address.
+    text = re.sub(r"\\[ntr]", " ", text)
     found = []
     for name, pat in PATTERNS.items():
         found += [name for _ in re.finditer(pat, text)]
