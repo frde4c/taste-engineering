@@ -1,5 +1,3 @@
-<!-- Draft v2 (2026-12-04). [ ] = not built yet. No numbers, install commands or usage examples until they exist. -->
-
 <h1 align="center">Taste Engineering</h1>
 
 <p align="center">
@@ -11,7 +9,10 @@
 </p>
 
 <p align="center">
-  <!-- [ ] 배지: license · release · works with Claude Code / Codex -->
+  <a href="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/frde4c/taste-engineering/releases"><img alt="Release" src="https://img.shields.io/github/v/release/frde4c/taste-engineering"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <br>
   <a href="README.md">English</a> · <strong>한국어</strong> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
@@ -130,19 +131,23 @@ goal은 양날의 검입니다. 합의가 단단하면 가장 싸고, 합의가 
 
 ## 스킬
 
-<!-- [ ] 아직 없음. v0.1에서 만든다. -->
+플러그인 하나에 스킬 다섯 개, Claude Code와 Codex에서 씁니다. 스킬 안의 지시는 모두 `[fence]`, `[goal]`, `[route, delete when: …]` 중 하나로 라벨이 붙어 있고, 라벨 없는 지시가 있으면 CI가 실패합니다.
 
 | 스킬 | 하는 일 | 상태 |
 |---|---|---|
-| `taste-forks` | 갈림길 질문을 던져 작업자의 기본값을 기록한다 | 준비 중 |
-| `fence` | 되돌릴 수 없는 것을 찾아 울타리를 긋고 구조로 옮긴다 | 준비 중 |
-| `goal-brief` | goal을 주기 전에 의도·완료 조건·울타리를 합의한다 | 준비 중 |
-| `ledger` | 실패와 판단을 기록하고, 반복되면 규칙으로 올린다 | 준비 중 |
-| `erase-test` | 모델이 바뀔 때 길 안내를 빼고 돌려 수명을 판정한다 | 준비 중 |
+| `taste-forks` | 갈림길 질문을 던져 작업자의 기본값을 기록한다 | v0.1 |
+| `fence` | 되돌릴 수 없는 것을 찾아 울타리를 긋고 구조로 옮긴다 | v0.1 |
+| `goal-brief` | goal을 주기 전에 의도·완료 조건·울타리를 합의한다 | v0.1 |
+| `ledger` | 실패와 판단을 기록하고, 반복되면 규칙으로 올린다 | v0.1 |
+| `erase-test` | 모델이 바뀔 때 길 안내를 빼고 돌려 수명을 판정한다 | v0.1 |
 
 ## 부리는 법
 
-<!-- [ ] 스킬을 만든 뒤 채운다. 사용자가 실제로 치는 프롬프트 예시만 넣는다(FableCodex의 How Users Control It 방식). -->
+- `이 저장소에서 나랑 어떻게 일할지 인터뷰해줘.` 한 번에 한 질문씩 묻고 답을 `TASTE.md`에 적습니다.
+- `이 저장소에서 에이전트가 절대 하면 안 되는 게 뭐야?` 저장소를 보고 울타리 후보를 내고, 동의한 것만 문장이 아닌 검사로 막습니다.
+- `이거 goal로 돌려: …` 먼저 브리프를 씁니다: 목적지, 완료 조건, 닿는 울타리, 미리 정한 갈림길, 멈추고 물어야 할 조건. 시작하라고 하기 전에는 돌리지 않습니다.
+- `이거 기록해.` 또는 `다시는 이런 일 없게 규칙 추가해.` 기록부에 남깁니다. 피해가 있고 구조로 막을 수 있으면서, 반복됐거나 울타리를 넘었을 때만 규칙이 됩니다.
+- `새 모델 나왔어. 어떤 지시를 지워도 돼?` 같은 과제를 길 안내가 있을 때와 없을 때 돌려 진 쪽을 알려 줍니다.
 
 ## 측정
 
@@ -158,7 +163,21 @@ goal은 양날의 검입니다. 합의가 단단하면 가장 싸고, 합의가 
 
 ## 설치
 
-<!-- [ ] 스킬을 만든 뒤 채운다: Claude Code 마켓플레이스, Codex 플러그인, 프롬프트 한 줄 설치 -->
+Claude Code
+
+```bash
+claude plugin marketplace add frde4c/taste-engineering
+claude plugin install taste-engineering@taste-engineering
+```
+
+- 세션 안에서: `/plugin install taste-engineering --marketplace frde4c/taste-engineering`
+
+Codex
+
+```bash
+codex plugin marketplace add frde4c/taste-engineering
+codex plugin add taste-engineering@taste-engineering
+```
 
 ## 기여
 

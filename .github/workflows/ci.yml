@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Every skill instruction is labelled fence / goal / route
+        run: python plugins/taste-engineering/skills/erase-test/scripts/check_labels.py plugins/taste-engineering/skills/*/SKILL.md
+      - name: README translations match README.md
+        run: python scripts/check_i18n.py
+      - name: No secrets or private addresses
+        # Private names live in the DENY_WORDS repository secret, never in the repo.
+        # Required on pushes to this repo; fork PRs get no secrets, so they only warn.
+        env:
+          DENY_WORDS: ${{ secrets.DENY_WORDS }}
+          DENY_REQUIRED: ${{ github.event_name == 'push' && '1' || '0' }}
+        run: |
+          if [ -n "$DENY_WORDS" ]; then printf '%s\n' "$DENY_WORDS" > "$RUNNER_TEMP/deny-words"; export DENY_WORDS_FILE="$RUNNER_TEMP/deny-words"; fi
+          python scripts/check_public.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Plugin and marketplace manifests validate
+        run: |
+          npm install -g @anthropic-ai/claude-code@latest
+          claude plugin validate --strict plugins/taste-engineering
+          claude plugin validate --strict .

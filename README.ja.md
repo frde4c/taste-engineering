@@ -1,5 +1,3 @@
-<!-- Draft v2 (2026-12-04). [ ] = not built yet. No numbers, install commands or usage examples until they exist. -->
-
 <h1 align="center">Taste Engineering</h1>
 
 <p align="center">
@@ -11,7 +9,10 @@
 </p>
 
 <p align="center">
-  <!-- [ ] badges: license · release · works with Claude Code / Codex -->
+  <a href="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/frde4c/taste-engineering/releases"><img alt="Release" src="https://img.shields.io/github/v/release/frde4c/taste-engineering"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <br>
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>日本語</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
@@ -130,19 +131,23 @@ Goal は諸刃の剣です。合意が固ければいちばん安く、合意が
 
 ## スキル
 
-<!-- [ ] Not built yet. Comes in v0.1. -->
+プラグイン一つにスキルが五つ。Claude Code と Codex で使えます。スキル内の指示にはすべて `[fence]`、`[goal]`、`[route, delete when: …]` のどれかのラベルが付いていて、ラベルのない指示があると CI が失敗します。
 
 | スキル | すること | 状態 |
 |---|---|---|
-| `taste-forks` | 分かれ道の問いを投げ、作業者の既定値を記録する | 準備中 |
-| `fence` | 取り消せないものを見つけて柵を引き、仕組みに落とし込む | 準備中 |
-| `goal-brief` | Goal を走らせる前に、意図・完了条件・柵を合意する | 準備中 |
-| `ledger` | 失敗と判断を記録し、繰り返されたらルールに上げる | 準備中 |
-| `erase-test` | モデルが変わったとき道案内を外して走らせ、まだ必要かを判定する | 準備中 |
+| `taste-forks` | 分かれ道の問いを投げ、作業者の既定値を記録する | v0.1 |
+| `fence` | 取り消せないものを見つけて柵を引き、仕組みに落とし込む | v0.1 |
+| `goal-brief` | Goal を走らせる前に、意図・完了条件・柵を合意する | v0.1 |
+| `ledger` | 失敗と判断を記録し、繰り返されたらルールに上げる | v0.1 |
+| `erase-test` | モデルが変わったとき道案内を外して走らせ、まだ必要かを判定する | v0.1 |
 
 ## 使い方
 
-<!-- [ ] Fill in once the skills exist. Only prompts users actually type (like FableCodex's "How Users Control It"). -->
+- `このリポジトリで私とどう働くか、インタビューして。` 一度に一問ずつ聞き、答えを `TASTE.md` に書きます。
+- `このリポジトリでエージェントが絶対にやってはいけないことは？` リポジトリから柵の候補を出し、合意したものだけを採用し、文章ではなくチェックで違反を防ぎます。
+- `これを goal で走らせて: …` まずブリーフを書きます。目的地、完了条件、触れる柵、先に決めた分かれ道、止まって聞くとき。始めてと言うまで走りません。
+- `これ記録して。` または `二度と起きないようにルールを足して。` 記録簿に残します。被害があり、仕組みで止められ、さらに繰り返したか柵を越えたときだけルールになります。
+- `新しいモデルが出た。どの指示を消していい？` 同じケースを道案内ありとなしで走らせ、負けた方を報告します。
 
 ## 計測
 
@@ -158,7 +163,21 @@ Goal は諸刃の剣です。合意が固ければいちばん安く、合意が
 
 ## インストール
 
-<!-- [ ] Fill in once the skills exist: Claude Code marketplace, Codex plugin, one-line prompt install -->
+Claude Code
+
+```bash
+claude plugin marketplace add frde4c/taste-engineering
+claude plugin install taste-engineering@taste-engineering
+```
+
+- セッション内で: `/plugin install taste-engineering --marketplace frde4c/taste-engineering`
+
+Codex
+
+```bash
+codex plugin marketplace add frde4c/taste-engineering
+codex plugin add taste-engineering@taste-engineering
+```
 
 ## コントリビュート
 

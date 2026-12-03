@@ -1,5 +1,3 @@
-<!-- Draft v2 (2026-12-04). [ ] = not built yet. No numbers, install commands or usage examples until they exist. -->
-
 <h1 align="center">Taste Engineering</h1>
 
 <p align="center">
@@ -11,7 +9,10 @@
 </p>
 
 <p align="center">
-  <!-- [ ] badges: license · release · works with Claude Code / Codex -->
+  <a href="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/frde4c/taste-engineering/releases"><img alt="Release" src="https://img.shields.io/github/v/release/frde4c/taste-engineering"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <br>
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <strong>简体中文</strong> · <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
@@ -130,19 +131,23 @@ Goal 是双刃剑。共识扎实时最省，共识模糊时错得最贵。
 
 ## 技能
 
-<!-- [ ] Not built yet. Comes in v0.1. -->
+一个插件，五个技能，适用于 Claude Code 和 Codex。技能里的每条指令都标有 `[fence]`、`[goal]` 或 `[route, delete when: …]`，出现未标注的指令时 CI 会失败。
 
 | 技能 | 作用 | 状态 |
 |---|---|---|
-| `taste-forks` | 抛出岔路口式的问题，记录你的默认选择 | 计划中 |
-| `fence` | 找出无法撤回的东西，画出围栏并落到结构里 | 计划中 |
-| `goal-brief` | 在 Goal 开跑前，对齐意图、完成条件和围栏 | 计划中 |
-| `ledger` | 记录失败与判断，反复出现时升级为规则 | 计划中 |
-| `erase-test` | 换模型时去掉路线指引再跑，判断它们是否还有用 | 计划中 |
+| `taste-forks` | 抛出岔路口式的问题，记录你的默认选择 | v0.1 |
+| `fence` | 找出无法撤回的东西，画出围栏并落到结构里 | v0.1 |
+| `goal-brief` | 在 Goal 开跑前，对齐意图、完成条件和围栏 | v0.1 |
+| `ledger` | 记录失败与判断，反复出现时升级为规则 | v0.1 |
+| `erase-test` | 换模型时去掉路线指引再跑，判断它们是否还有用 | v0.1 |
 
 ## 怎么驾驭它
 
-<!-- [ ] Fill in once the skills exist. Only prompts users actually type (like FableCodex's "How Users Control It"). -->
+- `问我几个问题，了解在这个仓库里该如何与我合作。` 一次只问一个问题，答案写进 `TASTE.md`。
+- `在这个仓库里，代理绝对不能做什么？` 从仓库里找出围栏候选，只加入你同意的，并用检查而不是一句话来拦住。
+- `把这个当 goal 跑：…` 先写简报：目的地、完成条件、涉及的围栏、事先定好的岔路、何时停下来问。你说开始之前不会跑。
+- `记一下。` 或 `加条规则，别再出这种事。` 写进记录簿。只有造成损害、能在结构上拦住，并且反复出现或越过了围栏时，才升级为规则。
+- `新模型出来了，哪些指令可以删？` 用同一组用例分别在有和没有路线指引时跑，报告输掉的那一方。
 
 ## 测量
 
@@ -158,7 +163,21 @@ Goal 是双刃剑。共识扎实时最省，共识模糊时错得最贵。
 
 ## 安装
 
-<!-- [ ] Fill in once the skills exist: Claude Code marketplace, Codex plugin, one-line prompt install -->
+Claude Code
+
+```bash
+claude plugin marketplace add frde4c/taste-engineering
+claude plugin install taste-engineering@taste-engineering
+```
+
+- 在会话里： `/plugin install taste-engineering --marketplace frde4c/taste-engineering`
+
+Codex
+
+```bash
+codex plugin marketplace add frde4c/taste-engineering
+codex plugin add taste-engineering@taste-engineering
+```
 
 ## 贡献
 

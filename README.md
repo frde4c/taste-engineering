@@ -1,5 +1,3 @@
-<!-- Draft v2 (2026-12-04). [ ] = not built yet. No numbers, install commands or usage examples until they exist. -->
-
 <h1 align="center">Taste Engineering</h1>
 
 <p align="center">
@@ -11,7 +9,10 @@
 </p>
 
 <p align="center">
-  <!-- [ ] badges: license · release · works with Claude Code / Codex -->
+  <a href="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/frde4c/taste-engineering/releases"><img alt="Release" src="https://img.shields.io/github/v/release/frde4c/taste-engineering"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <br>
   <strong>English</strong> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
@@ -130,19 +131,23 @@ Skip it for:
 
 ## Skills
 
-<!-- [ ] Not built yet. Comes in v0.1. -->
+One plugin, five skills, for Claude Code and Codex. Every instruction in a skill is labelled `[fence]`, `[goal]` or `[route, delete when: …]`, and CI fails on an unlabelled one.
 
 | Skill | What it does | Status |
 |---|---|---|
-| `taste-forks` | Asks fork-in-the-road questions and records your defaults | Planned |
-| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | Planned |
-| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | Planned |
-| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | Planned |
-| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | Planned |
+| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.1 |
+| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.1 |
+| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.1 |
+| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.1 |
+| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.1 |
 
 ## How to steer it
 
-<!-- [ ] Fill in once the skills exist. Only prompts users actually type (like FableCodex's "How Users Control It"). -->
+- `Interview me about how you should work with me on this repo.` One question at a time, answers go into `TASTE.md`.
+- `What should agents never do in this repo?` Proposes fences from the repo, adds only the ones you agree to, and enforces them with a check, not a sentence.
+- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks decided, when to stop and ask. Nothing runs until you say go.
+- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. It becomes a rule only when it did damage, can be blocked in structure, and either repeated or crossed a fence.
+- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions and reports what lost.
 
 ## Measured
 
@@ -158,7 +163,21 @@ Skills that don't win get deleted.
 
 ## Install
 
-<!-- [ ] Fill in once the skills exist: Claude Code marketplace, Codex plugin, one-line prompt install -->
+Claude Code
+
+```bash
+claude plugin marketplace add frde4c/taste-engineering
+claude plugin install taste-engineering@taste-engineering
+```
+
+- Inside a session: `/plugin install taste-engineering --marketplace frde4c/taste-engineering`
+
+Codex
+
+```bash
+codex plugin marketplace add frde4c/taste-engineering
+codex plugin add taste-engineering@taste-engineering
+```
 
 ## Contributing
 

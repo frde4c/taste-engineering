@@ -1,5 +1,3 @@
-<!-- Draft v2 (2026-12-04). [ ] = not built yet. No numbers, install commands or usage examples until they exist. -->
-
 <h1 align="center">Taste Engineering</h1>
 
 <p align="center">
@@ -11,7 +9,10 @@
 </p>
 
 <p align="center">
-  <!-- [ ] badges: license · release · works with Claude Code / Codex -->
+  <a href="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/frde4c/taste-engineering/releases"><img alt="Release" src="https://img.shields.io/github/v/release/frde4c/taste-engineering"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <br>
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>繁體中文</strong>
 </p>
 
@@ -130,19 +131,23 @@ Goal 是雙面刃。共識紮實時最省，共識模糊時錯得最貴。
 
 ## 技能
 
-<!-- [ ] Not built yet. Comes in v0.1. -->
+一個外掛，五個技能，適用於 Claude Code 和 Codex。技能裡的每條指令都標有 `[fence]`、`[goal]` 或 `[route, delete when: …]`，出現未標註的指令時 CI 會失敗。
 
 | 技能 | 作用 | 狀態 |
 |---|---|---|
-| `taste-forks` | 拋出岔路口式的問題，記錄你的預設選擇 | 規劃中 |
-| `fence` | 找出無法撤回的東西，畫出圍欄並落實到結構裡 | 規劃中 |
-| `goal-brief` | 在 Goal 開跑前，對齊意圖、完成條件和圍欄 | 規劃中 |
-| `ledger` | 紀錄失敗與判斷，反覆出現時升級為規則 | 規劃中 |
-| `erase-test` | 換模型時拿掉路線指引再跑，判斷它們是否還有用 | 規劃中 |
+| `taste-forks` | 拋出岔路口式的問題，記錄你的預設選擇 | v0.1 |
+| `fence` | 找出無法撤回的東西，畫出圍欄並落實到結構裡 | v0.1 |
+| `goal-brief` | 在 Goal 開跑前，對齊意圖、完成條件和圍欄 | v0.1 |
+| `ledger` | 紀錄失敗與判斷，反覆出現時升級為規則 | v0.1 |
+| `erase-test` | 換模型時拿掉路線指引再跑，判斷它們是否還有用 | v0.1 |
 
 ## 怎麼駕馭它
 
-<!-- [ ] Fill in once the skills exist. Only prompts users actually type (like FableCodex's "How Users Control It"). -->
+- `問我幾個問題，了解在這個儲存庫裡該如何與我合作。` 一次只問一個問題，答案寫進 `TASTE.md`。
+- `在這個儲存庫裡，代理絕對不能做什麼？` 從儲存庫裡找出圍欄候選，只加入你同意的，並用檢查而不是一句話來擋住。
+- `把這個當 goal 跑：…` 先寫簡報：目的地、完成條件、涉及的圍欄、事先定好的岔路、何時停下來問。你說開始之前不會跑。
+- `記一下。` 或 `加條規則，別再發生這種事。` 寫進紀錄簿。只有造成損害、能在結構上擋住，並且反覆出現或越過了圍欄時，才升級為規則。
+- `新模型出來了，哪些指令可以刪？` 用同一組案例分別在有和沒有路線指引時跑，回報輸掉的那一方。
 
 ## 測量
 
@@ -158,7 +163,21 @@ Goal 是雙面刃。共識紮實時最省，共識模糊時錯得最貴。
 
 ## 安裝
 
-<!-- [ ] Fill in once the skills exist: Claude Code marketplace, Codex plugin, one-line prompt install -->
+Claude Code
+
+```bash
+claude plugin marketplace add frde4c/taste-engineering
+claude plugin install taste-engineering@taste-engineering
+```
+
+- 在工作階段裡： `/plugin install taste-engineering --marketplace frde4c/taste-engineering`
+
+Codex
+
+```bash
+codex plugin marketplace add frde4c/taste-engineering
+codex plugin add taste-engineering@taste-engineering
+```
 
 ## 貢獻
 
