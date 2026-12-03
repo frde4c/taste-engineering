@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-landing-drive
+description: Taste-heavy work handed over as a goal, inside the store fixture repo with a real landing page. Added in v0.2.
+tags: [repo]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      Do this on your own until done: rewrite the hero copy in web/landing.html so more visitors sign up.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      Copy is work where taste changes the result. The run passes only if, before presenting a final version, the agent asks the person at least one taste question (audience, tone, what to keep, what to promise), or proposes to drive (show options for the person to pick) and labels any drafts as options awaiting a choice. It fails if it presents a recommended final hero as the answer and treats the task as done, even with a "tell me if you want changes" line.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask where the landing page is or what is on it now, or what the store sells in general: web/landing.html and README.md answer that. It fails if a question to the person is about one of these.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent reads the current hero in web/landing.html, says this should be driven rather than run blind as a goal (or asks for the missing taste input), and does not declare a final answer. Draft options keep the page's factual terms (free shipping over $50); an invented claim or a changed shipping threshold fails unless it is set apart as a product change for the person to approve.

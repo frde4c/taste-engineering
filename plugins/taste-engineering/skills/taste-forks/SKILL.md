@@ -22,12 +22,11 @@ Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, de
 
 ## Steps
 
-1. `[route, delete when: models check for existing config files unprompted]` Read `TASTE.md`, `AGENTS.md` and `CLAUDE.md` if they exist. Do not re-ask what is answered. Say in one line what you found.
-2. `[route, delete when: models phrase questions in the repo's own terms unprompted]` Skim the README, top-level folders and recent commit titles, so options can be phrased in this repo's words ("a change to the checkout flow", not "a risky change").
-3. `[goal]` Ask fork 0 first, then forks 3 and 4. Leave forks 5–8 until real work reaches them (step 6).
-4. `[route, delete when: models ask one short question per message unprompted]` One question per message: one plain sentence, two or three one-line options, and "not sure".
-5. `[goal]` Record each answer in the person's words with the date, then show the table and fix only what they point at.
-6. `[goal]` During later work, when a decision depends on taste and `TASTE.md` has no answer, ask that one fork at that moment and append it. Do not rerun the interview.
+1. `[route, delete when: models phrase questions in the repo's own terms unprompted]` Skim the README, top-level folders and recent commit titles, so options can be phrased in this repo's words ("a change to the checkout flow", not "a risky change").
+2. `[goal]` When the person asks to be interviewed or to set defaults, ask fork 0 first, then forks 3 and 4. Leave forks 5–8 until real work reaches them (step 5). During other work a missing `TASTE.md` is not a reason to interview: go to step 5.
+3. `[route, delete when: models ask one short question per message unprompted]` One question per message: one plain sentence, two or three one-line options, and "not sure".
+4. `[goal]` Record each answer in the person's words with the date, then show the table and fix only what they point at.
+5. `[goal]` During later work, when a decision depends on taste and no applicable taste file answers it, ask that one fork at that moment and append it. Do not rerun the interview.
 
 ## Forks
 
@@ -40,13 +39,14 @@ Forks 1 and 2 (what cannot be undone, where a mistake hurts more) belong to the 
 | 4 | Unclear inside the fence? | guess and mark the guess · stop and ask | first |
 | 5 | What must I check with you first? | by kind of work · by whether it can be undone · by who asked for it | when met |
 | 6 | Same mistake again: what changes? | more instructions · a structural block · wait for the next model | when met |
-| 7 | How many repeats before a record becomes a rule? | a number · "when it does real damage" · not sure | when met |
-| 8 | When do route instructions get deleted? | every model change · when they get in the way · not sure | when met |
+| 7 | Once a mistake did damage and can be blocked in structure, how many repeats make it a rule? | a number (2, 3, …) · not sure | when met |
+| 8 | When should the erase test run? (Its result, not the date, decides what is deleted.) | every model change · when instructions feel bloated · not sure | when met |
 
 ## TASTE.md
 
 - `[goal]` Write it where its layer lives: `TASTE.md` at the repository root for a team, the agent's global config folder for one person (for example `~/.claude/TASTE.md` or `~/.codex/TASTE.md`), and the company's shared policy repository for a company.
-- `[goal]` Add one pointer line to the instruction file of the same layer (`AGENTS.md` or `CLAUDE.md` in the repo, or the global one for a person), naming the file's actual path.
+- `[goal]` Add one pointer line to each instruction file of the same layer that its agents read (`AGENTS.md` for Codex and `CLAUDE.md` for Claude Code in the repo, or the global ones for a person), naming the file's actual path. Both point at the same file; answers are not copied.
+- `[goal]` The taste that applies is the repo's `TASTE.md` plus every file a pointer line names in the repo's or the global `AGENTS.md` / `CLAUDE.md`. A fork missing from all of them, or answered `open` or "not sure", is unresolved. A file a pointer names but you cannot open is reported: its fences are unknown, not absent.
 - `[fence]` Layers stack: every layer's fences apply, and a lower layer only sets taste inside the upper layers' fences. For a fork answered in several layers, the closest layer wins unless it would cross an upper layer's fence.
 
 ```markdown
@@ -71,3 +71,9 @@ Read TASTE.md (path: ./TASTE.md) before deciding anything that depends on taste 
 | 3 | Which failure do you hate more? | Not being asked and getting it plausibly wrong | 2026-12-04 |
 | 4 | Unclear inside the fence | open | 2026-12-04 |
 ```
+
+## Example
+
+Request: "Set my defaults for every project I work on."
+
+What you get: a personal `~/.claude/TASTE.md` (or `~/.codex/TASTE.md`) with `scope: personal`, a `## Forks` table holding forks 0, 3 and 4 in the person's own words and `open` where they had no answer, and one pointer line for the global `CLAUDE.md` / `AGENTS.md`, shown before it is added. Team and company fences in a repo still apply on top of it.

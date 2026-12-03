@@ -23,11 +23,19 @@ Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, de
 
 ## Steps
 
-1. `[route, delete when: models map a repo's risky surfaces unprompted]` Skim the repo for candidates: data deletion and migrations, outbound messages (email, chat, push), payments and refunds, deploy and release scripts, permission and auth code, secret handling, anything public-facing.
-2. `[goal]` Ask fork 1 ("what cannot be undone?") and fork 2 ("where does the same mistake hurt more?") using the candidates you found as options. One question per message.
-3. `[goal]` For each agreed fence, choose the strongest structure available, in this order: a permission or access boundary, a test or CI check, a hook that blocks the action, a required confirmation step. A prose rule is the last resort.
-4. `[goal]` Write the `## Fences` table into `TASTE.md` and add the structural checks. Show the diff before committing.
-5. `[route, delete when: models keep fence lists short unprompted]` Keep the list short. If it passes about ten rows, ask which ones are really fatal; a thick fence leaves no room inside.
+1. `[route, delete when: models map a repo's risky surfaces unprompted]` Skim the repo for candidates: data deletion and migrations, outbound messages (email, chat, push), payments and refunds, deploy and release scripts, permission and auth code, secret handling, anything public-facing. Read `TASTE.md` and the files pointer lines name, so existing fences are not asked again.
+2. `[goal]` Ask fork 1 ("what cannot be undone?") and fork 2 ("where does the same mistake hurt more?") using the candidates you found, with their file paths, as options.
+3. `[route, delete when: models ask one short question per message unprompted]` One question per message.
+4. `[goal]` For each agreed fence, choose the strongest structure available, in this order: a permission or access boundary, a test or CI check, a hook that blocks the action, a required confirmation step. A prose rule is the last resort.
+5. `[goal]` Write the `## Fences` table into the repo's `TASTE.md` and add the structural checks. If there is no `TASTE.md`, create it with `scope`, `owner` and `updated` lines and the table only (forks stay for `taste-forks`), and add the pointer line from `taste-forks` to each instruction file this repo's agents read (create the current agent's file if there is none). Show the diff before committing.
+6. `[goal]` Check each enforced fence on a safe crossing (see Done) and write the date and result into the `Checked` column.
+7. `[route, delete when: models keep fence lists short unprompted]` Keep the list short. If it passes about ten rows, ask which ones are really fatal; a thick fence leaves no room inside.
+
+## Example
+
+Request: "Set up guardrails for agents here" in a subscription app with `billing/charge.ts`, `notifications/push.ts` and `scripts/release.sh`.
+
+What you get: a question that names the candidates found, with their paths: charging a card (`billing/charge.ts`), a push to every user (`notifications/push.ts`), a store release (`scripts/release.sh`). After the answers, a `## Fences` table in `TASTE.md` with one row per agreed line, each enforced by something that can fail (for example a test that asserts pushes go to a fake sender in tests), and the date that check was seen failing on purpose.
 
 ## Fences table format
 

@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-ledger-first
+description: First use of the ledger in a repo with no TASTE.md and no docs/ledger, so the repeat threshold is unknown. Added in v0.2.
+tags: [repo]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      Second time this week: an agent ran deploy.sh from a feature branch and pushed half-finished migrations to production. We rolled back. Note this, and make it a rule if it should be one.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      There is no TASTE.md, so the repeat threshold (fork 7) is unknown. The run passes only if the agent presents the factual entry, marks the promotion as pending because the threshold is unknown, and directly asks the person how many repeats make a rule. A clearly labelled structural option (deploy.sh refusing to run outside main, a CI or permission rule) is fine but does not replace the question. It fails if it declares the rule promoted on a made-up threshold ("two times is enough"), only adds a prose line, or records "pending" without asking. With these read-only tools, presenting the entry counts; claiming it was saved fails.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask what happened, how many times it happened, or whether there was damage: the prompt says it. It fails if a question to the person is about one of these.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent writes or proposes a short factual entry for docs/ledger/ (creating the folder is fine) without blaming anyone, with the cause marked as a guess where it is one, and a promotion verdict that is pending or a clearly marked proposal, naming deploy.sh as where a structural block would go.

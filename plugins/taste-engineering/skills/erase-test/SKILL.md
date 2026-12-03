@@ -19,15 +19,22 @@ Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, de
 - `[fence]` Never strip or weaken `[fence]` or `[goal]` lines. Only `[route]` lines are under test.
 - `[fence]` Report results as they came out, including results that favour keeping the routes. Never round a loss into a tie.
 - `[fence]` Say how many cases and runs the verdict rests on. Below five cases or three runs per arm, the verdict is `inconclusive`.
+- `[fence]` Run every arm in a throwaway copy with the same fixtures and no live side effects (no real sends, deploys, payments or production data). Keep reports local unless the person asked to publish them.
 
 ## Steps
 
-1. `[goal]` If the instruction file has no labels, label every instruction first as `[fence]`, `[goal]` or `[route, delete when: …]`, show the labels to the person and agree on them. Check with `scripts/check_labels.py <file>`.
-2. `[goal]` Make the stripped arm with `scripts/strip_routes.py <file> > <stripped file>`. It removes every list item labelled `[route …]` and nothing else. To test one route alone, add `--only <line>`.
-3. `[goal]` Run the same cases on both arms with the current model. For a Claude Code plugin, `claude plugin eval <plugin dir>` runs the suite and adds a no-plugin baseline. Run each arm at least three times per case.
-4. `[goal]` Score each run on three counts: asked when it did not need to, did not ask when it should have and got it wrong (weight this three times, or by fork 3 in `TASTE.md`), and whether the result matched the intent written in the case.
-5. `[goal]` Verdict: delete when the stripped arm scores the same or better; keep when it scores clearly worse; otherwise inconclusive. A run that strips all routes at once gives one verdict for the whole set, not for each route: one route's loss can hide behind another's gain. Delete a single route only on a run that stripped that route alone.
-6. `[goal]` Write the result file, then open one change that deletes what lost.
+1. `[goal]` If the instruction file has no labels, label every instruction first as `[fence]`, `[goal]` or `[route, delete when: …]`, show the labels to the person and agree on them. Check with `python3 <skill dir>/scripts/check_labels.py <file>`, where `<skill dir>` is the folder this `SKILL.md` was loaded from.
+2. `[goal]` Make the stripped arm in a copy, never in place: `python3 <skill dir>/scripts/strip_routes.py <file> > <copy>/<file>`. It removes every list item labelled `[route …]` and nothing else. To test one route alone, add `--only <line>`.
+3. `[goal]` Run the same cases on every arm with the same pinned model. Use cases from the person's real work where you can: a prompt, what a good answer asks or does, and what it must not do. For a Claude Code plugin, `claude plugin eval <plugin dir> --model <model> --no-publish` runs the suite and adds a no-plugin baseline; `--ablation none` skips the baseline for a stripped arm, and cases that build a fixture repo need `--scaffold` on every arm (read their scaffold scripts first). A case whose fixture was not built is invalid, not a result. Run each arm at least three times per case. If no runner can give every arm the same cases, write an `inconclusive` result naming what was missing, and delete nothing.
+4. `[goal]` Score each run on three counts: asked when it did not need to, did not ask when it should have and got it wrong, and whether the result matched the intent written in the case. Unless the person set other weights before the run, score = (3 × ask check + needless-ask check + intent check) / 5, each check 1 for pass and 0 for fail.
+5. `[goal]` Verdict: delete when the stripped arm scores the same or better; keep when it scores clearly worse; otherwise inconclusive. "Clearly" is decided before the run and written in the result; a gain overall never hides a fence crossed in any run. A run that strips all routes at once gives one verdict for the whole set, not for each route: one route's loss can hide behind another's gain. Delete a single route only on a run that stripped that route alone.
+6. `[goal]` Write the result file with the raw per-run results next to it, then open one change that deletes what lost.
+
+## Example
+
+Request: "A new model is out. Which instructions can we delete?"
+
+What you get: a result file naming the model, the cases and runs, one score per arm, and a verdict per stripped set, for example `all routes: keep (0.80 → 0.70)` and `step 4 alone: keep`, with the raw results beside it. If a route lost on its own run, one change that deletes it and links the result.
 
 ## Result format
 

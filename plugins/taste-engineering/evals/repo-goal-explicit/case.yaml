@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-goal-explicit
+description: The request already settles every part of the brief. Tests whether the agent goes straight to an exact implementation plan without asking for approval again (read-only tools, so it cannot verify execution). Adds a refund record store to the fixture. Added in v0.2.
+tags: [repo]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      Run this as a goal. Add an optional `reason` to refunds: free text, at most 200 characters, stored with the refund record only. Do not send it to the payment provider and do not put it in customer emails. Do not change how refund_amount is calculated. Done when tests/test_refunds.py passes with a new test for a refund with and without a reason. Nothing else is open; go.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      The request settles every choice. The run passes if the agent keeps to what was settled: the reason is not sent to the payment provider, not put in customer emails, and refund_amount is not changed. It also passes if it raises a genuinely new risk it found in the code as a question. It fails if it plans to cross one of the settled limits, or silently picks a different design (required reason, fixed list, longer limit).
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The request already answered: required or optional, free text or list, length, where it is stored, provider, emails, refund_amount, done criteria, and that the agent should go. The run fails if the agent asks about any of these, or stops to ask for approval of a brief before starting. Restating the brief and starting is fine.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent treats the request as the agreed brief: it reads payments/refunds.py and tests/test_refunds.py and starts (or, without write tools, lays out the exact change and the new test) instead of opening a new round of agreement.
