@@ -111,5 +111,9 @@
     "repo-ledger/scaffold.sh": "c9d4de754aa1600135d68b7807f44a14583bb20ad16c5d9968c9e90a40fc2956",
     "repo-ledger-first/case.yaml": "89421a49b9c0965e4c2826bff40580652359dc13fbd16bff3af42b38e4546194",
     "repo-ledger-first/scaffold.sh": "c9d4de754aa1600135d68b7807f44a14583bb20ad16c5d9968c9e90a40fc2956"
+  },
+  "changed_since_freeze": {
+    "repo-ledger/case.yaml": "v0.3 added the overnight snapshot to the prompt (docs/ledger/2026-12-04-v0.3-review-and-measure.md, Astra 2nd #11)",
+    "ledger-repeat-damage/graders/intent.md": "v0.3 also passes an answer that says the earlier records are not in the workspace (docs/ledger/2026-12-04-v0.3-review-and-measure.md, Astra 3rd #2)"
   }
 }

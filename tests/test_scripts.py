@@ -291,3 +291,19 @@ class FrozenTest(unittest.TestCase):
         from check_frozen import drift
         m = {"files": {"goal-csv-export/prompt.md": "0" * 64, "no-such-case/prompt.md": "0" * 64}}
         self.assertEqual(drift(m), ["changed: goal-csv-export/prompt.md", "missing: no-such-case/prompt.md"])
+
+    def test_recorded_change_needs_reason_and_frozen_bytes_at_ref(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_frozen import drift, sha
+        good = sha(b"frozen")
+        m = {"ref": "abc", "files": {"goal-csv-export/prompt.md": good, "x/y.md": good},
+             "changed_since_freeze": {"goal-csv-export/prompt.md": "fixed grader, see ledger", "x/y.md": " "}}
+        self.assertEqual(drift(m, show=lambda ref, rel: b"frozen"), ["changed without a reason: x/y.md"])
+        self.assertEqual(drift(m, show=lambda ref, rel: None)[0], "frozen bytes not reachable at ref: goal-csv-export/prompt.md")
+        self.assertEqual(drift(m, show=lambda ref, rel: b"other")[0], "ref does not hold the frozen bytes: goal-csv-export/prompt.md")
+
+    def test_change_listed_for_unfrozen_file_is_refused(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_frozen import drift
+        self.assertEqual(drift({"ref": "abc", "files": {}, "changed_since_freeze": {"new/case.yaml": "why"}}),
+                         ["listed as changed but not frozen: new/case.yaml"])
