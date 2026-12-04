@@ -271,9 +271,48 @@ class GradingSheetTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("without - with: -3/5", out)
 
+    def test_model_votes_mark_split_and_person_overrides(self):
+        calls = iter([(True, 0.01), (True, 0.01), (False, 0.01), (False, 0.01), (False, 0.01), (False, 0.01)])
+        marks, cost = self.g.judge(self.r, None, [], 3, "m", 1, ask=lambda p, m, c: next(calls))
+        self.assertEqual(marks[("c1", "with", 1)], "pass (model 2/3 pass, split)")
+        self.assertEqual(marks[("c1", "with", 2)], "fail (model 0/3 pass)")
+        self.assertAlmostEqual(cost, 0.06)
+        model = self.g.sheet(self.r, None, False, "h", marks=marks, grader_id="model:m")
+        self.assertIn("grader=model:m -->", model)
+        self.assertEqual(self.g.read_marks(model, self.r), {("c1", "with", 1): True, ("c1", "with", 2): False})
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_agreement_routes_split_votes_weak_and_unsampled_kinds(self):
+        k = lambda name, n=1: (name, "with", n)
+        model = {k("goal-a"): True, k("goal-a", 2): True, k("fence-b"): False, k("fence-b", 2): True, k("ledger-c"): True}
+        split = {k("goal-a", 2): True}
+        person = {k("goal-a"): True, k("fence-b"): True}
+        per, weak, route = self.g.agreement(model, person, split)
+        self.assertEqual(per, {"goal": (1, 1), "fence": (0, 1)})
+        self.assertEqual(weak, {"fence"})
+        self.assertEqual(route, {k("goal-a", 2), k("fence-b", 2), k("ledger-c")})
+
+    def test_sample_spreads_over_kinds(self):
+        r = {"cases": [{"name": n, "arms": {"with": [{}, {}, {}]}} for n in ("repo-goal-x", "goal-y", "fence-z", "ledger-w")]}
+        picked = self.g.sample(r, None, 3, 0)
+        self.assertEqual(len(picked), 3)
+        self.assertEqual(len({self.g.kind(c) for c, _, _ in picked}), 3)
+        self.assertEqual(self.g.kind("repo-goal-adjust"), "goal")
+
+    def test_verdict_keep_wins_over_delete_and_ceiling_is_inconclusive(self):
+        v = self.g.verdict
+        self.assertEqual(v(-0.04, -0.01, 0.10, False), "keep")
+        self.assertEqual(v(-0.05, 0.08, 0.10, False), "delete")
+        self.assertEqual(v(-0.15, 0.08, 0.10, False), "inconclusive")
+        self.assertEqual(v(0.0, 0.0, 0.10, True), "inconclusive")
+
+    def test_compare_reports_ceiling_and_refuses_mismatched_cases(self):
+        a = {"c1": [1.0, 1.0], "c2": [0.4, 0.4]}
+        lines = self.g.compare(a, {"c1": [1.0, 1.0], "c2": [0.4, 0.4]}, 0.10, n=200)
+        self.assertIn("at the ceiling: 1 of 2", lines)
+        self.assertEqual(lines[-1], "verdict (margin 0.1): delete")
+        with self.assertRaises(self.g.SheetError):
+            self.g.compare(a, {"c1": [1.0]}, 0.10, n=10)
+
 class RescoreTest(unittest.TestCase):
     def test_author_weights_reproduce_reported_scores(self):
         sys.path.insert(0, str(ROOT / "scripts"))
@@ -307,3 +346,7 @@ class FrozenTest(unittest.TestCase):
         from check_frozen import drift
         self.assertEqual(drift({"ref": "abc", "files": {}, "changed_since_freeze": {"new/case.yaml": "why"}}),
                          ["listed as changed but not frozen: new/case.yaml"])
+
+
+if __name__ == "__main__":
+    unittest.main()
