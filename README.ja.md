@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" width="128" height="128" alt="Taste Engineering: a tasting spoon with one drop">
+  </picture>
+</p>
+
 <h1 align="center">Taste Engineering</h1>
 
 <p align="center">
@@ -9,9 +16,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/frde4c/taste-engineering/releases"><img alt="Release" src="https://img.shields.io/github/v/release/frde4c/taste-engineering"></a>
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://github.com/frde4c/taste-engineering/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/frde4c/taste-engineering/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <a href="https://github.com/frde4c/taste-engineering/releases"><img alt="Release" src="https://img.shields.io/github/v/release/frde4c/taste-engineering?style=flat-square&color=C8553D"></a>
+  <a href="plugins/taste-engineering"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude_Code-plugin-111111?style=flat-square"></a>
+  <a href="plugins/taste-engineering"><img alt="Codex plugin" src="https://img.shields.io/badge/Codex-plugin-111111?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-111111?style=flat-square"></a>
   <br>
   <a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <strong>日本語</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
 </p>

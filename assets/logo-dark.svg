@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 3 64 64" width="64" height="64" role="img" aria-label="Taste Engineering">
+  <title>Taste Engineering</title>
+  <g transform="translate(19 32) rotate(-30)" fill="#F2F1EE">
+    <ellipse cx="0" cy="0" rx="12.5" ry="8.2"/>
+    <path d="M10.4 -3.6 C13 -2.1 14.6 -1.5 17 -1.5 L36.4 -2.9 A2.9 2.9 0 0 1 36.4 2.9 L17 1.5 C14.6 1.5 13 2.1 10.4 3.6 Z"/>
+  </g>
+  <path fill="#E2775C" d="M15.5 42.6 C17.8 46 21 49.2 21 53 A5.5 5.5 0 0 1 10 53 C10 49.2 13.2 46 15.5 42.6 Z"/>
+</svg>
