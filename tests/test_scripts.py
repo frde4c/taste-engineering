@@ -244,7 +244,7 @@ class GradingSheetTest(unittest.TestCase):
         code, out, _, _ = self.cli(self.r, self.mark_all(model), "--save", str(save))
         self.assertEqual(code, 0)
         self.assertIn("provisional", out)
-        self.assertEqual(json.loads(save.read_text()), {"with": {"c1": [0.8, 0.4]}})
+        self.assertEqual(json.loads(save.read_text()), {"provisional": True, "scores": {"with": {"c1": [0.8, 0.4]}}})
         save2 = Path(tempfile.mkdtemp()) / "scores.json"
         half = self.mark_all(model).replace("| pass |", "|  |", 1)
         code, _, _, _ = self.cli(self.r, half, "--save", str(save2))
@@ -348,6 +348,8 @@ class GradingSheetTest(unittest.TestCase):
         self.assertEqual(len(self.g.compare(thin, dict(thin), None, n=200)), 3)
         with self.assertRaises(self.g.SheetError):
             self.g.compare(a, dict(a), 0.10, n=0)
+        with self.assertRaises(self.g.SheetError):
+            self.g.compare(a, dict(a), 0.10, n=200, min_runs=6)
 
 class RescoreTest(unittest.TestCase):
     def test_author_weights_reproduce_reported_scores(self):

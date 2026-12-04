@@ -323,16 +323,16 @@ def verdict(lo, hi, margin, all_ceiling):
     return "delete" if lo > -margin else "inconclusive"
 
 
-def compare(a, b, margin=None, n=10000):
+def compare(a, b, margin=None, n=10000, min_runs=3):
     """Lines describing b minus a, and the verdict when a margin is given."""
     cases = sorted(set(a) & set(b))
     if not cases or set(a) != set(b):
         raise SheetError(f"the arms do not cover the same cases: only in one: {sorted(set(a) ^ set(b))}")
     if n < 100:
         raise SheetError("--boot must be at least 100")
-    thin = [c for c in cases if min(len(a[c]), len(b[c])) < 3]
+    thin = [c for c in cases if min(len(a[c]), len(b[c])) < min_runs]
     if margin is not None and (len(cases) < 5 or thin):
-        raise SheetError(f"too few cases or runs for a verdict: {len(cases)} cases, under 3 runs in {thin}")
+        raise SheetError(f"too few cases or runs for a verdict: {len(cases)} cases, under {min_runs} runs in {thin}")
     mean = lambda arm: sum(sum(arm[c]) / len(arm[c]) for c in cases) / len(cases)
     d = [sum(b[c]) / len(b[c]) - sum(a[c]) / len(a[c]) for c in cases]
     lo, hi = bootstrap(a, b, n)
@@ -418,21 +418,26 @@ def main(argv=None):
     k.add_argument("second", metavar="NAME=scores.json:ARM")
     k.add_argument("--margin", type=float, help="largest loss that is not clearly worse, set before the run")
     k.add_argument("--boot", type=int, default=10000)
+    k.add_argument("--min-runs", type=int, default=3, help="runs per case a verdict needs (6 for one route alone)")
     c.add_argument("--diff", nargs=2, metavar=("A", "B"), help="print B minus A")
     a = p.parse_args(argv)
     if a.cmd == "compare":
-        arms = []
+        arms, provisional = [], False
         for spec in (a.first, a.second):
             name, rest = spec.split("=", 1)
             path, arm = rest.rsplit(":", 1)
             with open(path, encoding="utf-8") as f:
-                arms.append((name, json.load(f)[arm]))
+                saved = json.load(f)
+            provisional = provisional or saved.get("provisional", True)
+            arms.append((name, saved["scores"][arm]))
         try:
-            lines = compare(arms[0][1], arms[1][1], a.margin, a.boot)
+            lines = compare(arms[0][1], arms[1][1], a.margin, a.boot, a.min_runs)
         except SheetError as e:
             print(f"compare error: {e}", file=sys.stderr)
             return 2
         print(f"{arms[1][0]} - {arms[0][0]}: " + "\n".join(lines))
+        if provisional and a.margin is not None:
+            print("provisional: intent was graded by a model only; this verdict deletes nothing until the person's grading is in")
         return 0
     with open(a.result, "rb") as f:
         raw = f.read()
@@ -503,9 +508,13 @@ def main(argv=None):
         return 1
     if unmarked or invalid:
         return 1
+    absent = [(case["name"], arm) for case in result["cases"] for arm in arms if not case.get("arms", {}).get(arm)]
+    if absent:
+        print(f"incomplete: arms missing from cases: {absent}; nothing saved", file=sys.stderr)
+        return 1
     if a.save:
         with open(a.save, "w", encoding="utf-8") as f:
-            json.dump(by_case, f, indent=1)
+            json.dump({"provisional": "person" not in by.values(), "scores": by_case}, f, indent=1)
     if a.diff:
         x, y = a.diff
         missing = [(case["name"], arm) for case in result["cases"] for arm in (x, y)

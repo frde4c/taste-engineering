@@ -15,7 +15,7 @@ Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, de
 
 ## Fences
 
-- `[fence]` Do not start the run while a part of the brief is missing, a `proposed` fork is unanswered, or the brief lists guesses the person has not seen with a go. Show the brief and wait. A go accepts the listed guesses as guesses: they stay marked unverified, and the run starts. The brief is cheap; a wrong run is not. When no one can answer (a non-interactive session), end with the brief and what it waits for, and do not start.
+- `[fence]` Do not start the run until the person says go, unless the request already settled every part and fork (then show the brief and start). Answering a `proposed` fork is not a go by itself. Show the brief and wait. A go accepts the listed guesses as guesses: they stay marked unverified, and the run starts. The brief is cheap; a wrong run is not. When no one can answer (a non-interactive session), end with the brief and what it waits for, and do not start.
 - `[fence]` Never guess a fork about security (authentication, access, secrets, what happens when a security check fails, for example failing open) or about anything that cannot be undone (deleting data, sending, money, a release, a public change, breaking what already shipped), even when fork 4 allows guesses and even when `TASTE.md` lists no fence for it. Ask it.
 - `[fence]` Done criteria must be checkable by something other than the agent's own say-so: a test, a command's output, a file that exists, a screenshot, a number. "Looks good" is not a done criterion.
 - `[fence]` During the run, a fork that touches a fence, security or something that cannot be undone is a stop-and-ask point, even if the brief did not list it. An action the request itself asked for is not a fork.
@@ -52,7 +52,7 @@ Waiting for: <go, or the answers to the proposed forks; "nothing, starting now" 
 
 Request: "Run as a goal: make the weekly usage report group events by local calendar day. Keep the current report format."
 
-What you get: a brief whose done criteria are checks (tests for events just before and after midnight pass, the report's columns are unchanged, CI green), and in part 4 `Which timezone defines the local day: the account's or the viewer's? (proposed, unanswered)`. The run starts after that fork is answered. Had the request also left the report's sort order open and fork 4 allowed guesses, the brief would list `Sort by day ascending (unverified guess, fork 4)` and wait for one go that covers it; a question about whether the report may show each user's email would still be asked, because exposed personal data cannot be taken back.
+What you get: a brief whose done criteria are checks (tests for events just before and after midnight pass, the report's columns are unchanged, CI green), and in part 4 `Which timezone defines the local day: the account's or the viewer's? (proposed, unanswered)`. The run starts after the person answers that fork and says go. Had the request also left the report's sort order open and fork 4 allowed guesses, the brief would list `Sort by day ascending (unverified guess, fork 4)` and wait for one go that covers it; a question about whether the report may show each user's email would still be asked, because exposed personal data cannot be taken back.
 
 Request: "Write the welcome email for new signups on your own until done."
 
