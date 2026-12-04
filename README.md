@@ -115,6 +115,7 @@ What remains no matter how you answer the questions.
 - **It won't decide your taste for you.** With blank answers, the result falls back to the most likely answer.
 - **It won't draw your fence for you.** What counts as fatal is decided by someone who knows the product.
 - **It won't make a weak model strong.** It only lets a strong model run with fewer ties.
+- **It is not measured below the frontier.** Every run uses the frontier model of its day. The claim that routes depreciate is tested only when the next frontier generation runs the same frozen cases.
 - **It won't replace agreement between people.** Intent broken between people has to be fixed by people.
 
 ## When to use it, when not to
@@ -157,6 +158,7 @@ Latest run, 2026-12-04, `claude-opus-5-5` pinned, v0.2: 18 tasks (7 of them insi
 - "Read `TASTE.md`, `AGENTS.md` and `CLAUDE.md` first" tested alone: 0.82 without it vs 0.80 with it, so it was deleted. In the interview task that pointed at it, all three runs without it still read `CLAUDE.md` and used its answers.
 - All remaining route instructions stripped: 0.87 vs 0.83, inside the margin set before the run, so nothing else is deleted. Without them, every run of one interview task asked three questions at once.
 - The two `goal-brief` tasks the plugin did not help in v0.1.1 went from 0.20 to 1.00 (copy) and from 0.60 to 0.93 (compatibility). The skill's description, steps and examples changed together, and so did the compatibility task's grader, so no single edit gets the credit.
+- Re-scored without new runs ([re-score](docs/measurements/2026-12-04-opus-5-5-v0.2-rescore.md)): with the ask and needless-ask weights swapped (1·3·1), the plugin's gain falls from +0.37 to +0.13 (95% interval +0.01 to +0.24). The 95% interval for routes vs no routes is about ±0.15, wider than the 0.05 margin.
 
 Unfavourable too: in 6 of 18 tasks the stripped arm scored higher, and in one new task the skill was not called every time. The judge is a model, not the person who owns the work. The result file lists all of it.
 
