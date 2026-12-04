@@ -220,6 +220,11 @@ def main(argv=None):
         return 1
     if a.diff:
         x, y = a.diff
+        missing = [(case["name"], arm) for case in result["cases"] for arm in (x, y)
+                   if not case.get("arms", {}).get(arm)]
+        if missing:
+            print(f"incomplete: arms missing from cases: {missing}; no difference printed", file=sys.stderr)
+            return 1
         if x not in means or y not in means:
             print(f"sheet error: --diff names an arm with no scores: {a.diff}", file=sys.stderr)
             return 2

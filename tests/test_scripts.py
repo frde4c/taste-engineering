@@ -253,6 +253,16 @@ class GradingSheetTest(unittest.TestCase):
         self.assertIn("incomplete", err)
         self.assertNotIn(" - ", out)
 
+    def test_arm_missing_from_a_case_prints_no_difference(self):
+        r = self.result(self.run_(True, True, True, "a"))
+        r["cases"][0]["arms"]["without"] = [self.run_(True, True, True, "b")]
+        r["cases"].append({"name": "c2", "runsPerCase": 1, "graders": [],
+                           "arms": {"with": [self.run_(True, True, True, "c")]}})
+        _, _, _, sheet = self.cli(r)
+        code, out, err, _ = self.cli(r, self.mark_all(sheet), "--diff", "with", "without")
+        self.assertEqual(code, 1)
+        self.assertIn("arms missing", err)
+
     def test_diff_names_the_arms(self):
         r = self.result(self.run_(True, True, True, "a"))
         r["cases"][0]["arms"]["without"] = [self.run_(False, True, True, "b")]
