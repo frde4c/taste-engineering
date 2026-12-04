@@ -57,10 +57,10 @@ The core of Taste Engineering is the questions below. The answers are yours.
 1. **What cannot be undone?** Deleted data, a sent email, a published post, money that left, a leaked key.
 2. **Where does the same mistake hurt more?** A bug in your own script versus a bug on a screen customers use. A wrong number in research notes versus a wrong number in a report.
 3. **Which failure do you hate more?** Being asked needlessly, or not being asked and getting something plausibly wrong.
-4. **When something inside the fence is unclear?** Guess and mark the guess, or stop and ask.
+4. **When something inside the fence is unclear?** Guess, mark the guess and adjust from the result, or stop and ask.
 5. **What must the agent check with you before doing?** Decide by kind of work, by whether it can be undone, or by who asked for it.
-6. **When the same mistake repeats, what changes?** More instructions, a structural block, or waiting for the next model.
-7. **After how many repeats does a record become a rule?**
+6. **When the same mistake repeats, what changes?** More instructions, a structural block, waiting for the next model, or accepting it as a limit.
+7. **After how many repeats does a record become a rule?** Or is it never a count, and a person decides each one?
 8. **When do route instructions get deleted?** Every time the model changes, or when they get in the way?
 
 Examples of different answers are collected in [`docs/answers/`](docs/answers/). Taste Engineering should still work if you answer the exact opposite way.
@@ -76,6 +76,8 @@ The questions stay the same. Who answers them, and what the fence looks like, ch
 | What's hard | Answers stay blank | Tastes collide | The fence grows thick and the inside gets narrow |
 
 When layers overlap, **the upper layer draws the fence and the lower layer sets the taste inside it**. The company draws the lines that must not be crossed, the team agrees on how it works, and each person balances asking and guessing within that. Once an upper layer starts deciding a lower layer's taste, you are back to piling up rules.
+
+A product and its users have the same shape. When users have not told it their taste, it starts from the majority's taste, and checks with data who that majority actually is.
 
 ## What to cut, what to grow
 
@@ -111,13 +113,15 @@ What remains no matter how you answer the questions.
 - **Write your taste down.** Taste that lives only in your head does not exist for the agent. With blank answers, the result falls back to the most likely answer.
 - **Separate fences from routes.** A fence is a line you must not cross; a route is how you get there. Fences stay, route instructions depreciate. Don't keep them in the same drawer.
 - **Fences in structure, routes in prose.** Put fences in forms that cannot be ignored: tests, permissions, confirmation steps. A fence written only in prose will be crossed someday.
-- **Fail small, fail short.** Don't try to prevent every failure inside the fence. Shrink how far it spreads and how long it takes to undo.
+- **Move judgment into code too.** A judgment that repeats and can be computed goes into deterministic code, a tool or a script, and the model only chooses what to call. When the context blurs, what can break shrinks to one wrong call, and the result wobbles less as models improve. What cannot be computed stays with the model and the person: ambiguous intent, questions with no computable answer, taste in how something is said.
+- **Fail small, fail short.** Don't try to prevent every failure inside the fence. Fence what is fatal. What hurts but can be undone gets a way back, a signal that catches it fast, and a limit on how far it spreads. Leave the rest alone. A failure only a person catches, in QA or from a customer, is not cheap: it costs that person's time.
 - **Agree before you start.** The same question is cheap before work starts and expensive halfway through.
 - **Show what you don't know.** Whether the agent asks or guesses, the result must separate what was checked from what was guessed.
 - **Asking well is the skill.** A good agent is not one that always gets it right; it knows where to ask and where to move on. Ask when the stakes of the ambiguity are high, move on when they are low.
-- **Record first, rule later.** A single mistake just gets recorded as it happened. It becomes a rule only when it repeats, does real damage, and can be blocked structurally. Even then, tests and permissions come first; adding one more line of instructions comes last.
+- **A decision is taste and responsibility.** It has no right answer. A rule freezes a past decision: whoever follows it no longer decides, and the responsibility moves to whoever made the rule. So don't freeze into a rule what can simply be undone.
+- **Record first, rule later.** A single mistake just gets recorded as it happened. When it repeats, first sort it: a weakness the next model will likely fix, a limit to accept, or a structure of ours to fix small. It becomes a rule only when it does real damage, cannot simply be undone, and can be blocked structurally. Even then, tests and permissions come first; adding one more line of instructions comes last.
 - **No human relays.** The moment a person listens and rewrites, intent leaks. Pass context on as the original.
-- **When the model changes, try deleting.** If the result is the same without a route instruction, that instruction has outlived its use.
+- **When the model changes, try deleting.** If the result is the same without a route instruction, that instruction has outlived its use. Whether the result matched the intent is graded by the person whose work it is: intent is their taste, and a qualitative verdict is fine.
 
 ## What it can't do
 

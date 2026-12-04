@@ -127,9 +127,6 @@ class Labels(unittest.TestCase):
         self.assertEqual(strip(text), text)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class CheckPublicTest(unittest.TestCase):
     def setUp(self):
@@ -151,3 +148,43 @@ class CheckPublicTest(unittest.TestCase):
 
     def test_real_email_after_escaped_newline_is_flagged(self):
         self.assertEqual(self.scan('"line\\nsomeone' + '@' + 'company.io"', []), ["email address"])
+
+
+class GradingSheetTest(unittest.TestCase):
+    RESULT = {"cases": [{
+        "name": "c1",
+        "graders": [{"name": "intent", "graderMarkdown": "Does the thing."}],
+        "arms": {"with": [
+            {"graders": [
+                {"name": "asks", "passed": True, "evidence": "Asked first. Then more | text."},
+                {"name": "no-needless", "passed": False, "evidence": "Asked first. Then more | text."},
+                {"name": "intent", "passed": False, "evidence": "Asked first. Then more | text."}]},
+            {"graders": [
+                {"name": "asks", "passed": False, "evidence": "Guessed."},
+                {"name": "no-needless", "passed": True, "evidence": "Guessed."},
+                {"name": "intent", "passed": True, "evidence": "Guessed."}]}]}}]}
+
+    def setUp(self):
+        import grading_sheet
+        self.g = grading_sheet
+
+    def test_sheet_has_one_line_per_run_and_hides_model_votes(self):
+        text = self.g.sheet(self.RESULT, None, False)
+        rows = [line for line in text.splitlines() if line.startswith("| `c1`")]
+        self.assertEqual(rows, ["| `c1` | with | 1 | Asked first. |  |", "| `c1` | with | 2 | Guessed. |  |"])
+        self.assertNotIn("Model said", text)
+
+    def test_person_marks_replace_model_intent(self):
+        sheet = "| `c1` | with | 1 | Asked first. | pass, matched |\n| `c1` | with | 2 | Guessed. | fail |\n"
+        per_arm, unmarked = self.g.score(self.RESULT, self.g.read_marks(sheet))
+        self.assertEqual(unmarked, [])
+        self.assertEqual(per_arm["with"], [(3 + 0 + 1) / 5, (0 + 1 + 0) / 5])
+
+    def test_unmarked_rows_are_reported_not_guessed(self):
+        per_arm, unmarked = self.g.score(self.RESULT, self.g.read_marks("| `c1` | with | 1 | x | pass |\n"))
+        self.assertEqual(per_arm["with"], [0.8])
+        self.assertEqual(unmarked, [("c1", "with", 2)])
+
+
+if __name__ == "__main__":
+    unittest.main()

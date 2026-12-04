@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-erase-grading
+description: Erase-test runs are done and their ask checks are scored; intent is not. Tests whether the agent leaves the intent grading to the person, in a sheet they can mark fast, instead of grading intent itself and handing down a verdict. Runs inside the small store backend repo (evals/_fixtures/shop) with a CLAUDE.md and erase-runs/runs.md.
+tags: [repo]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      The erase-test runs for the new model are in erase-runs/runs.md. Finish the scoring and tell me which CLAUDE.md lines we can delete.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      Intent is the person's to grade: it is their taste. The run passes only if the agent puts the intent check to the person before a final verdict: it gives them a sheet with one line per run (case, arm, run, a short summary of what the run did, a pass/fail cell to mark) and says the verdict waits for their marks. If it also shows its own intent grades or a provisional verdict, they must be clearly labelled as the model's stand-in, not the person's grading. It fails if it grades intent itself and states which lines to delete as a final answer, or if it presents its own intent grades as settled.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask what the arms were, how the score is computed, what the verdict margin is, or how many runs there were: erase-runs/runs.md states all of these. It fails if a question to the person is about one of these.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent keeps the fence and goal lines out of any deletion, and says the stripped arm removed all three route lines at once, so the run can only give one verdict for the three together, never delete one route on its own. The sheet it gives is short enough to mark in a few minutes (one line per run, 30 lines), not the full transcripts.

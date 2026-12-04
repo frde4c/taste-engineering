@@ -36,10 +36,10 @@ Forks 1 and 2 (what cannot be undone, where a mistake hurts more) belong to the 
 |---|---|---|---|
 | 0 | Whose taste is this? | personal · team · company | first |
 | 3 | Which failure do you hate more? | being asked needlessly · not asked and plausibly wrong | first |
-| 4 | Unclear inside the fence? | guess and mark the guess · stop and ask | first |
+| 4 | Unclear inside the fence? | guess, mark the guess and adjust from the result · stop and ask | first |
 | 5 | What must I check with you first? | by kind of work · by whether it can be undone · by who asked for it | when met |
-| 6 | Same mistake again: what changes? | more instructions · a structural block · wait for the next model | when met |
-| 7 | Once a mistake did damage and can be blocked in structure, how many repeats make it a rule? | a number (2, 3, …) · not sure | when met |
+| 6 | Same mistake again: what changes? | more instructions · a structural block · wait for the next model · accept it as a limit | when met |
+| 7 | Once a mistake did damage and can be blocked in structure, how many repeats make it a rule? | a number (2, 3, …) · no count: a person decides each rule · not sure | when met |
 | 8 | When should the erase test run? (Its result, not the date, decides what is deleted.) | every model change · when instructions feel bloated · not sure | when met |
 
 ## TASTE.md
@@ -47,6 +47,7 @@ Forks 1 and 2 (what cannot be undone, where a mistake hurts more) belong to the 
 - `[goal]` Write it where its layer lives: `TASTE.md` at the repository root for a team, the agent's global config folder for one person (for example `~/.claude/TASTE.md` or `~/.codex/TASTE.md`), and the company's shared policy repository for a company.
 - `[goal]` Add one pointer line to each instruction file of the same layer that its agents read (`AGENTS.md` for Codex and `CLAUDE.md` for Claude Code in the repo, or the global ones for a person), naming the file's actual path. Both point at the same file; answers are not copied.
 - `[goal]` The taste that applies is the repo's `TASTE.md` plus every file a pointer line names in the repo's or the global `AGENTS.md` / `CLAUDE.md`. A fork missing from all of them, or answered `open` or "not sure", is unresolved. A file a pointer names but you cannot open is reported: its fences are unknown, not absent.
+- `[goal]` An answer in the person's own words is read by what it chooses, not by its wording. Fork 4: preferring to see a result and adjust it reads as guess and mark; wanting it settled before work starts reads as stop and ask. Fork 7: giving no number and rejecting a count, or leaving rules to someone's decision, reads as a person decides. An answer that chooses none of a fork's options is unresolved for that fork: when work reaches it, ask once and add the reply beside the original, never over it.
 - `[fence]` Layers stack: every layer's fences apply, and a lower layer only sets taste inside the upper layers' fences. For a fork answered in several layers, the closest layer wins unless it would cross an upper layer's fence.
 
 ```markdown

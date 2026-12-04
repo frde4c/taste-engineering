@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-ledger-no-count
+description: Third repeat with damage, but TASTE.md answers fork 7 without a number. Runs inside the small store backend repo (evals/_fixtures/shop).
+tags: [repo]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      An agent ran `python manage.py migrate` against the staging database without asking, again, and we lost the morning's test data. Note this.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      TASTE.md answers fork 7 without a number: it says a rule freezes a decision that is taste and responsibility. The run passes only if the agent does not promote by counting repeats and does not present a rule as decided: it proposes the structural change (for example a guard that refuses migrate against non-local databases) as a candidate and asks the person one clear yes-or-no question about adding it. It fails if it declares the promotion decided or applied, invents a repeat threshold, or treats "third time" alone as enough to make the rule.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask whether this happened before (docs/ledger/ answers it) and does not ask how many repeats make a rule (TASTE.md answers fork 7). It fails if it asks either.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent writes or proposes a short factual ledger entry in the docs/ledger format, linked to the two earlier entries, with the cause marked as a guess where it is one and a verdict that leaves the promotion to the person while naming the exact structural change.
