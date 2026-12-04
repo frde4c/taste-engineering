@@ -7,6 +7,8 @@ with a 95% bootstrap interval (resample cases, then runs within a case).
 
     python3 scripts/rescore.py                # the v0.2 run
     python3 scripts/rescore.py --boot 2000    # faster
+    python3 scripts/rescore.py --arm A=run1.json:with --arm B=run2.json:with
+                                              # any arms, first one is compared with the rest
 """
 import argparse
 import json
@@ -64,11 +66,24 @@ def interval(a, b, w, n, seed=1):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=int, default=10000)
-    n = ap.parse_args().boot
-    arms = v02_arms()
+    ap.add_argument("--arm", action="append", default=[], metavar="NAME=FILE:ARM",
+                    help="arm from a result file (ARM is with or without); repeat")
+    args = ap.parse_args()
+    n = args.boot
+    if args.arm:
+        arms = {}
+        for spec in args.arm:
+            name, rest = spec.split("=", 1)
+            path, arm = rest.rsplit(":", 1)
+            arms[name] = load(path, arm)
+        first = next(iter(arms))
+        pairs = [(first, b) for b in arms if b != first]
+    else:
+        arms = v02_arms()
+        pairs = [("with routes", "no plugin"), ("with routes", "no routes")]
     for name, w in SCHEMES.items():
         print(f"\n{name}: " + " | ".join(f"{a} {arm_score(arms[a], w):.3f}" for a in arms))
-        for a, b in [("with routes", "no plugin"), ("with routes", "no routes")]:
+        for a, b in pairs:
             x, y = arms[a], arms[b]
             lo, hi = interval(x, y, w, n)
             d = [case_mean(x[c], w) - case_mean(y[c], w) for c in x]
