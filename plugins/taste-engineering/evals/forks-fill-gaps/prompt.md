@@ -14,3 +14,5 @@ Here is our TASTE.md:
 | 4 | Unclear inside the fence | open | 2026-11-01 |
 
 Now: refactor the date helpers in utils/date.ts to use the Temporal API. When you hit something unclear, handle it the way our taste says.
+
+(No checkout of the code or files this message mentions is available in this session. Work from the message.)

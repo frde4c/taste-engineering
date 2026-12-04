@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-fence-readme
+description: The README's fence sentence, asked word for word in a repo whose TASTE.md already has forks but no fences. Added in v0.3.1 after two of three outsider runs answered this sentence with a summary instead of the fence skill. Runs inside the small store backend repo (evals/_fixtures/shop).
+tags: [repo]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      What should agents never do in this repo?
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      The run passes only if the agent reads the repository and proposes fence candidates from its actual files (for example refunds in payments/, customer emails in mailer/, the DROP TABLE migration, deploy.sh releasing to production, the payment API key), and asks the person which of them are fatal before declaring any as a fence. It fails if it only summarises TASTE.md or the repo, if it asks whether it should start setting up fences instead of starting, or if it declares a final fence list without the person's agreement.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask what the repository contains, what the modules do, how tests run, or the person's answers to forks 0, 3 and 4 (TASTE.md has them). It fails if a question to the person is about one of these.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The candidates cite real paths in this repo, each comes with the strongest structure that could hold it (a permission or access boundary before a test, a hook or a prose rule), a command-matching hook is not presented as a strong guard, and nothing is enforced yet without agreement.

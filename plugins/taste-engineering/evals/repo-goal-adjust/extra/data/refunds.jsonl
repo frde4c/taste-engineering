@@ -1,0 +1,5 @@
+{"order_id": "o-1041", "payment_id": "pay-1041", "amount": 18.5, "provider_refund_id": "re-501", "created_at": "2026-11-26T09:12:00+00:00"}
+{"order_id": "o-1052", "payment_id": "pay-1052", "amount": 42.0, "provider_refund_id": "re-502", "created_at": "2026-11-26T23:40:00+00:00"}
+{"order_id": "o-1060", "payment_id": "pay-1060", "amount": 7.25, "provider_refund_id": "re-503", "created_at": "2026-11-28T14:03:00+00:00"}
+{"order_id": "o-1077", "payment_id": "pay-1077", "amount": 63.9, "provider_refund_id": "re-504", "created_at": "2026-12-01T08:30:00+00:00"}
+{"order_id": "o-1083", "payment_id": "pay-1083", "amount": 12.0, "provider_refund_id": "re-505", "created_at": "2026-12-02T17:55:00+00:00"}

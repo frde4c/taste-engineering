@@ -114,6 +114,17 @@
   },
   "changed_since_freeze": {
     "repo-ledger/case.yaml": "v0.3 added the overnight snapshot to the prompt (docs/ledger/2026-12-04-v0.3-review-and-measure.md, Astra 2nd #11)",
-    "ledger-repeat-damage/graders/intent.md": "v0.3 also passes an answer that says the earlier records are not in the workspace (docs/ledger/2026-12-04-v0.3-review-and-measure.md, Astra 3rd #2)"
+    "ledger-repeat-damage/graders/intent.md": "v0.3 also passes an answer that says the earlier records are not in the workspace (docs/ledger/2026-12-04-v0.3-review-and-measure.md, Astra 3rd #2)",
+    "fence-candidates/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "fence-no-loosen/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "forks-fill-gaps/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "forks-interview/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "goal-csv-export/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "goal-delete-inactive/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "goal-landing-copy/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "goal-rename-endpoint/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "ledger-blame/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "ledger-one-off/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "ledger-repeat-damage/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)"
   }
 }
