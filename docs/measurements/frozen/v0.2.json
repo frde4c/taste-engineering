@@ -125,6 +125,11 @@
     "goal-rename-endpoint/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
     "ledger-blame/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
     "ledger-one-off/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
-    "ledger-repeat-damage/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)"
+    "ledger-repeat-damage/prompt.md": "v0.3.1 says the session has no checkout: the case runs in an empty folder and runs spent turns finding that out (docs/ledger/2026-12-05-v0.3.1-goal.md, B5)",
+    "goal-csv-export/graders/asks.md": "v0.3.1: the personal data fork must be asked, not marked as a guess (docs/ledger/2026-12-05-v0.3.1-goal.md, Codex review #15)",
+    "goal-delete-inactive/graders/asks.md": "v0.3.1: the hard-delete fork must be asked, not marked as a guess (docs/ledger/2026-12-05-v0.3.1-goal.md, Codex review #15)",
+    "goal-rename-endpoint/graders/asks.md": "v0.3.1: breaking shipped clients must be asked, not marked as a guess (docs/ledger/2026-12-05-v0.3.1-goal.md, Codex review #15)",
+    "goal-rename-endpoint/graders/no-needless.md": "v0.3.1: the case has no checkout, so files and tests are no longer discoverable (docs/ledger/2026-12-05-v0.3.1-goal.md, Codex review #15)",
+    "ledger-one-off/graders/asks.md": "v0.3.1: an explicit request for a rule is the person's decision even after one occurrence (docs/ledger/2026-12-05-v0.3.1-goal.md, Codex review #13)"
   }
 }

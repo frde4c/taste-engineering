@@ -113,9 +113,13 @@ def criterion(case, name):
     return ""
 
 
+KIND_ALIASES = {"landing": "goal"}
+
+
 def kind(case_name):
-    """The skill a case tests, from its name: repo-goal-adjust -> goal."""
-    return re.sub(r"^repo-", "", case_name).split("-")[0]
+    """The skill a case tests, from its name: repo-goal-adjust -> goal, repo-landing-drive -> goal."""
+    k = re.sub(r"^repo-", "", case_name).split("-")[0]
+    return KIND_ALIASES.get(k, k)
 
 
 def sheet(result, arms, show_model, sha="", only=None, marks=None, grader_id="person"):
@@ -190,15 +194,28 @@ def ask_model(prompt, model, cwd):
                           "--setting-sources", "project", "--tools", "", "--strict-mcp-config",
                           "--no-session-persistence", "--output-format", "json"],
                          input=prompt, capture_output=True, text=True, cwd=cwd, timeout=600)
+    if out.returncode != 0:
+        raise RuntimeError(f"exit {out.returncode}: {out.stderr[:200]}")
     d = json.loads(out.stdout)
+    if d.get("is_error"):
+        raise RuntimeError(f"error result: {str(d.get('result'))[:200]}")
     word = re.match(r"\W*(PASS|FAIL)\b", d.get("result") or "", re.I)
     if not word:
         raise RuntimeError(f"no verdict: {(d.get('result') or out.stderr)[:200]}")
     return word.group(1).upper() == "PASS", d.get("total_cost_usd") or 0.0
 
 
-def judge(result, arms, taste_files, votes, model, jobs, ask=ask_model):
-    """{run key: mark text} from `votes` independent model votes per run, and the cost."""
+def case_dir(case, plugin_dir):
+    """A case's folder: its `dir` as the result gives it, relative to the plugin that ran it."""
+    from pathlib import Path
+    d = Path(case.get("dir") or "")
+    return d if d.is_absolute() else Path(plugin_dir) / d
+
+
+def judge(result, arms, taste_files, votes, model, jobs, ask=ask_model, plugin_dir="."):
+    """{run key: mark text} from `votes` independent model votes per run, the cost, and failures.
+
+    A run whose votes did not all come back is left unmarked and listed, never guessed."""
     import os
     import tempfile
     from concurrent.futures import ThreadPoolExecutor
@@ -207,23 +224,33 @@ def judge(result, arms, taste_files, votes, model, jobs, ask=ask_model):
     work = []
     for case, arm, n, run in runs(result, arms):
         tastes = list(base)
-        local = Path(case.get("dir") or "/nonexistent") / "extra" / "TASTE.md"
+        folder = case_dir(case, plugin_dir)
+        if not folder.is_dir():
+            raise SheetError(f"case folder not found (pass --plugin-dir): {folder}")
+        local = folder / "extra" / "TASTE.md"
         if local.is_file():
             tastes.append(("The TASTE.md in the repository the agent worked in", local.read_text(encoding="utf-8")))
         work.append(((case["name"], arm, n), judge_prompt(case, run, tastes)))
     cwd = tempfile.mkdtemp(prefix="grade-")
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         futures = [(key, [pool.submit(ask, prompt, model, cwd) for _ in range(votes)]) for key, prompt in work]
-        marks, cost = {}, 0.0
+        marks, cost, failed = {}, 0.0, []
         for key, fs in futures:
-            got = [f.result() for f in fs]
+            got = []
+            for f in fs:
+                try:
+                    got.append(f.result())
+                except Exception as e:  # a vote that failed leaves the run unjudged
+                    failed.append((key, str(e)[:200]))
             cost += sum(c for _, c in got)
+            if len(got) < votes:
+                continue
             yes = sum(1 for v, _ in got if v)
             word = "pass" if yes * 2 > votes else "fail"
             split = ", split" if 0 < yes < votes else ""
             marks[key] = f"{word} (model {yes}/{votes} pass{split})"
     os.rmdir(cwd)
-    return marks, cost
+    return marks, cost, failed
 
 
 def read_sheet(text, raw, result):
@@ -247,8 +274,13 @@ def sample(result, arms, n, seed):
     by_kind = {}
     for case, arm, i, _ in runs(result, arms):
         by_kind.setdefault(kind(case["name"]), []).append((case["name"], arm, i))
-    for keys in by_kind.values():
+    for k, keys in by_kind.items():
         rnd.shuffle(keys)
+        seen, first, rest = set(), [], []
+        for key in keys:  # one run per case before a second run of any case
+            (rest if key[0] in seen else first).append(key)
+            seen.add(key[0])
+        by_kind[k] = list(reversed(first + rest))
     picked, kinds = [], sorted(by_kind)
     while len(picked) < n and any(by_kind.values()):
         for k in kinds:
@@ -296,11 +328,17 @@ def compare(a, b, margin=None, n=10000):
     cases = sorted(set(a) & set(b))
     if not cases or set(a) != set(b):
         raise SheetError(f"the arms do not cover the same cases: only in one: {sorted(set(a) ^ set(b))}")
+    if n < 100:
+        raise SheetError("--boot must be at least 100")
+    thin = [c for c in cases if min(len(a[c]), len(b[c])) < 3]
+    if margin is not None and (len(cases) < 5 or thin):
+        raise SheetError(f"too few cases or runs for a verdict: {len(cases)} cases, under 3 runs in {thin}")
     mean = lambda arm: sum(sum(arm[c]) / len(arm[c]) for c in cases) / len(cases)
     d = [sum(b[c]) / len(b[c]) - sum(a[c]) / len(a[c]) for c in cases]
     lo, hi = bootstrap(a, b, n)
     ceiling = [c for c in cases if all(x == 1 for x in a[c] + b[c])]
-    lines = [f"{mean(b) - mean(a):+.4f} (95% {lo:+.4f} to {hi:+.4f}) over {len(cases)} cases",
+    lines = [f"{mean(b) - mean(a):+.4f} (95% {lo:+.4f} to {hi:+.4f}) over {len(cases)} cases, "
+             "each case weighted equally, runs resampled within a case",
              f"cases won/lost/tied: {sum(x > 1e-9 for x in d)}/{sum(x < -1e-9 for x in d)}/{sum(abs(x) <= 1e-9 for x in d)}",
              f"at the ceiling: {len(ceiling)} of {len(cases)}"]
     if margin is not None:
@@ -359,6 +397,7 @@ def main(argv=None):
     j.add_argument("--votes", type=int, default=3)
     j.add_argument("--model", default="claude-opus-5-5")
     j.add_argument("-j", "--jobs", type=int, default=4)
+    j.add_argument("--plugin-dir", default=".", help="the plugin folder the eval ran from (case dirs are relative to it)")
     m = sub.add_parser("sample")
     m.add_argument("result")
     m.add_argument("--arm", action="append")
@@ -402,10 +441,16 @@ def main(argv=None):
         sys.stdout.write(sheet(result, a.arm, a.show_model, digest(raw)))
         return 0
     if a.cmd == "judge":
-        marks, cost = judge(result, a.arm, a.taste, a.votes, a.model, a.jobs)
+        try:
+            marks, cost, failed = judge(result, a.arm, a.taste, a.votes, a.model, a.jobs, plugin_dir=a.plugin_dir)
+        except SheetError as e:
+            print(f"judge error: {e}", file=sys.stderr)
+            return 2
         sys.stdout.write(sheet(result, a.arm, False, digest(raw), marks=marks, grader_id=f"model:{a.model}"))
         print(f"judged {len(marks)} runs, {a.votes} votes each, ${cost:.2f}", file=sys.stderr)
-        return 0
+        for key, why in failed:
+            print(f"unjudged: {key}: {why}", file=sys.stderr)
+        return 1 if failed else 0
     if a.cmd == "sample":
         sys.stdout.write(sheet(result, a.arm, False, digest(raw), only=sample(result, a.arm, a.n, a.seed)))
         return 0
@@ -428,7 +473,7 @@ def main(argv=None):
         if a.next:
             sys.stdout.write(sheet(result, arms, False, digest(raw), only=route))
         return 0
-    arms, marks, by = sheets[0][1], {}, {}
+    arms, marks, by = sorted({arm for s in sheets for arm in s[1]}), {}, {}
     for grader_id, _, sheet_marks, _ in sorted(sheets, key=lambda s: s[0] == "person"):
         for key, mark in sheet_marks.items():
             if by.get(key) == grader_id:
@@ -437,11 +482,10 @@ def main(argv=None):
             marks[key], by[key] = mark, grader_id
     for grader_id in sorted(set(by.values())):
         print(f"intent graded by {grader_id}: {sum(1 for g in by.values() if g == grader_id)} runs")
+    if "person" not in by.values():
+        print("provisional: intent graded by a model only; the person's sample is not in")
     by_case = {}
     per_arm, unmarked, invalid = score(result, marks, arms, by_case)
-    if a.save:
-        with open(a.save, "w", encoding="utf-8") as f:
-            json.dump(by_case, f, indent=1)
     means = {}
     for arm, scores in sorted(per_arm.items()):
         means[arm] = sum(scores) / len(scores)
@@ -459,6 +503,9 @@ def main(argv=None):
         return 1
     if unmarked or invalid:
         return 1
+    if a.save:
+        with open(a.save, "w", encoding="utf-8") as f:
+            json.dump(by_case, f, indent=1)
     if a.diff:
         x, y = a.diff
         missing = [(case["name"], arm) for case in result["cases"] for arm in (x, y)

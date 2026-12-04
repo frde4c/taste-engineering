@@ -11,15 +11,15 @@ Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, de
 
 ## Done
 
-- `[goal]` The person has seen a brief with every part below and said go, or chose to drive instead. A request to run counts as go only when the brief has no open fork: nothing `proposed` and no guess. Then show the brief and start.
+- `[goal]` The person has seen a brief with every part below and said go, or chose to drive instead. Answers to the asked forks and the go can come in one reply. A request to run counts as go only when the brief has no open fork: nothing `proposed` and no guess. Then show the brief and start.
 
 ## Fences
 
-- `[fence]` Do not start the run while a part of the brief is missing or any fork in it is open, a guess fork 4 allows included. Show the brief and wait for go. The brief is cheap; a wrong run is not. When no one can answer (a non-interactive session), end with the brief and what it waits for, and do not start.
+- `[fence]` Do not start the run while a part of the brief is missing, a `proposed` fork is unanswered, or the brief lists guesses the person has not seen with a go. Show the brief and wait. A go accepts the listed guesses as guesses: they stay marked unverified, and the run starts. The brief is cheap; a wrong run is not. When no one can answer (a non-interactive session), end with the brief and what it waits for, and do not start.
 - `[fence]` Never guess a fork about security (authentication, access, secrets, what happens when a security check fails, for example failing open) or about anything that cannot be undone (deleting data, sending, money, a release, a public change, breaking what already shipped), even when fork 4 allows guesses and even when `TASTE.md` lists no fence for it. Ask it.
 - `[fence]` Done criteria must be checkable by something other than the agent's own say-so: a test, a command's output, a file that exists, a screenshot, a number. "Looks good" is not a done criterion.
 - `[fence]` During the run, a fork that touches a fence, security or something that cannot be undone is a stop-and-ask point, even if the brief did not list it. An action the request itself asked for is not a fork.
-- `[goal]` A fork inside the fences that depends on taste and is answered in neither the request, the brief nor `TASTE.md` follows fork 4, read as the `taste-forks` skill says (an answer in the person's words counts by what it chooses): guess and mark the guess, or stop and ask. If fork 4 is unresolved (no applicable taste file answers it, it says `open` or "not sure", or it chooses neither), stop and ask. A guess fork 4 allows is written `unverified guess (fork 4)` in the brief: it is not agreed taste and needs no separate answer, since one go accepts all the guesses together. It stays unverified and is reported at the end next to the result it shaped, so the person can adjust from what they see.
+- `[goal]` A fork inside the fences that depends on taste and is answered in neither the request, the brief nor `TASTE.md` follows fork 4, read as the `taste-forks` skill says (an answer in the person's words counts by what it chooses): guess and mark the guess, or stop and ask. If fork 4 is unresolved (no applicable taste file answers it, it says `open` or "not sure", or it chooses neither), stop and ask. A guess fork 4 allows is written `unverified guess (fork 4)` in the brief: it is not agreed taste and needs no separate answer, since one go accepts all the guesses together. It stays unverified and is reported at the end next to the result it shaped, so the person can adjust from what they see. A fork of this kind that first shows up during the run is guessed the same way, without stopping, and reported with the others.
 
 ## Steps
 

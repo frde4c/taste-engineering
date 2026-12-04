@@ -42,9 +42,16 @@ def at_ref(ref, rel):
         return None
 
 
-def drift(manifest, show=at_ref):
+def drift(manifest, show=at_ref, check_ref=False):
+    """Problems with a frozen set. With check_ref, every frozen file must also be at `ref`."""
     bad = []
     changed = manifest.get("changed_since_freeze", {})
+    if check_ref:
+        for rel, digest in manifest["files"].items():
+            if rel not in changed:
+                frozen = show(manifest.get("ref"), rel) if manifest.get("ref") else None
+                if frozen is None or sha(frozen) != digest:
+                    bad.append(f"not exportable from ref: {rel}")
     for rel in changed:
         if rel not in manifest["files"]:
             bad.append(f"listed as changed but not frozen: {rel}")
@@ -67,16 +74,26 @@ def drift(manifest, show=at_ref):
 
 def export(name, show=at_ref):
     m = json.loads((FROZEN / f"{name}.json").read_text(encoding="utf-8"))
+    import shutil
+    import tempfile
     out = PLUGIN / f"evals-frozen-{name}"
-    for rel, digest in m["files"].items():
-        b = show(m["ref"], rel)
-        if b is None or sha(b) != digest:
-            raise SystemExit(f"cannot export {rel}: frozen bytes not at {m['ref']}")
-        dest = out / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(b)
-        if rel.endswith(".sh"):
-            dest.chmod(0o755)
+    tmp = Path(tempfile.mkdtemp(prefix=f".evals-frozen-{name}-", dir=PLUGIN))
+    try:
+        for rel, digest in m["files"].items():
+            b = show(m["ref"], rel)
+            if b is None or sha(b) != digest:
+                raise SystemExit(f"cannot export {rel}: frozen bytes not at {m['ref']}")
+            dest = tmp / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b)
+            if rel.endswith(".sh"):
+                dest.chmod(0o755)
+        if out.exists():
+            shutil.rmtree(out)  # never mix an older export's extra cases into this one
+        tmp.rename(out)
+    finally:
+        if tmp.exists():
+            shutil.rmtree(tmp)
     print(f"exported {len(m['files'])} files to {out.relative_to(ROOT)}")
     return 0
 
@@ -89,7 +106,7 @@ def main():
         return export(a.export)
     bad = 0
     for m in sorted(FROZEN.glob("*.json")):
-        problems = drift(json.loads(m.read_text(encoding="utf-8")))
+        problems = drift(json.loads(m.read_text(encoding="utf-8")), check_ref=True)
         for p in problems:
             print(f"{m.name}: {p}")
         bad += len(problems)
