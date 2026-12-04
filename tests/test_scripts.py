@@ -392,5 +392,14 @@ class FrozenTest(unittest.TestCase):
                          ["listed as changed but not frozen: new/case.yaml"])
 
 
+
+class VerdictWordTest(unittest.TestCase):
+    def test_reads_first_word_or_a_lone_verdict(self):
+        from grading_sheet import verdict_word
+        self.assertEqual(verdict_word("pass. it asked first"), "PASS")
+        self.assertEqual(verdict_word("The intent asks for a table.\n\nFAIL \u2014 prose list"), "FAIL")
+        self.assertIsNone(verdict_word("Not a PASS but maybe a FAIL"))
+        self.assertIsNone(verdict_word("no word here"))
+
 if __name__ == "__main__":
     unittest.main()

@@ -188,7 +188,29 @@ def judge_prompt(case, run, tastes):
     return "\n".join(parts)
 
 
-def ask_model(prompt, model, cwd):
+def verdict_word(text):
+    """PASS or FAIL from a grader's answer: the first word, else the only verdict word it wrote."""
+    first = re.match(r"\W*(PASS|FAIL)\b", text or "", re.I)
+    if first:
+        return first.group(1).upper()
+    found = set(re.findall(r"\b(PASS|FAIL)\b", text or ""))
+    return found.pop() if len(found) == 1 else None
+
+
+def ask_model(prompt, model, cwd, tries=2):
+    for attempt in range(tries):
+        try:
+            return ask_model_once(prompt, model, cwd)
+        except NoVerdict:
+            if attempt == tries - 1:
+                raise
+
+
+class NoVerdict(RuntimeError):
+    pass
+
+
+def ask_model_once(prompt, model, cwd):
     import subprocess
     out = subprocess.run(["claude", "-p", "--model", model, "--system-prompt", "You are a careful grader.",
                           "--setting-sources", "project", "--tools", "", "--strict-mcp-config",
@@ -199,10 +221,10 @@ def ask_model(prompt, model, cwd):
     d = json.loads(out.stdout)
     if d.get("is_error"):
         raise RuntimeError(f"error result: {str(d.get('result'))[:200]}")
-    word = re.match(r"\W*(PASS|FAIL)\b", d.get("result") or "", re.I)
+    word = verdict_word(d.get("result"))
     if not word:
-        raise RuntimeError(f"no verdict: {(d.get('result') or out.stderr)[:200]}")
-    return word.group(1).upper() == "PASS", d.get("total_cost_usd") or 0.0
+        raise NoVerdict(f"no verdict: {(d.get('result') or out.stderr)[:200]}")
+    return word == "PASS", d.get("total_cost_usd") or 0.0
 
 
 def case_dir(case, plugin_dir):

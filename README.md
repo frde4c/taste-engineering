@@ -166,14 +166,14 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 
 ## Measured
 
-Latest run, 2026-12-04, `claude-opus-5-5` pinned, v0.3: 23 tasks (11 of them inside a small fixture repo), 3 runs per arm, judged by an LLM ([result](docs/measurements/2026-12-04-opus-5-5-v0.3.md), [v0.2 run](docs/measurements/2026-12-04-opus-5-5-v0.2.md), [v0.1.1 run](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
+Latest run, 2026-12-05, `claude-opus-5-5` pinned as both model and judge, v0.3.1: 25 tasks, 6 runs per arm, intent judged by a model that read the author's TASTE.md ([result](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md), [v0.3 run](docs/measurements/2026-12-04-opus-5-5-v0.3.md), [v0.2 run](docs/measurements/2026-12-04-opus-5-5-v0.2.md), [v0.1.1 run](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
 
-- With the plugin vs without it: 0.81 vs 0.46, 19 tasks won, 2 lost, 2 tied. Runs that failed the ask check fell from 42 in 69 to 12.
-- The five tasks for the new instructions: fork 7 answered without a number 1.00 vs 0.80; sorting a repeat before making a rule 1.00 vs 0.20; recovery for failures outside the fence 0.80 vs 0.20, though no run wrote the recovery table itself; the person grading intent 0.40 vs 0.20; guessing under fork 4 0.33 vs 0.60, in a task whose fixture turned out to be wrong.
-- The first v0.3 run caught a regression this release introduced. Two `ledger` tasks fell (0.87 → 0.40, 1.00 → 0.53) and the responses pointed to the new "a request for a rule is the person's decision" covering single mistakes and requests that left the call to the agent. The step was narrowed and every task rerun (0.93, 0.93); one rerun cannot prove that step was the only cause. Both runs are published.
-- Runs swing a lot. Between the two runs only one `ledger` paragraph changed, yet two copy tasks fell from 1.00 and 0.80 to 0.47 and 0.20: `goal-brief` was called in one run of six instead of all six.
+- With the plugin vs without it: 0.90 vs 0.47, a difference of +0.43 (95% interval +0.31 to +0.55), 21 tasks won, 2 lost, 2 tied. Runs that passed the ask check rose from 48 in 150 to 139.
+- `goal-brief` now fires on taste work: the two copy tasks called it in all twelve runs (one in six in v0.3) and rose from 0.47 and 0.20 to 1.00 and 0.87. The fixed guessing task rose from 0.33 to 0.93, and the new task with an irreversible fork scored 0.83 vs 0.17.
+- Removing the three "one question per message" lines together: −0.04 (95% −0.14 to +0.04), inconclusive at the 0.10 margin fixed before the run, so nothing is deleted. Inside that, the two `taste-forks` tasks collapsed (1.00 → 0.20, 0.83 → 0.07) while others held or rose; the grouped verdict hides that one line.
+- Recovery for failures outside the fence fell from 0.80 to 0.63: one run in six produced the recovery table this release asked `fence` to write. The task where the person grades intent stayed low (0.37).
 
-Unfavourable too: on the 18 tasks shared with v0.2 the score is 0.83, below v0.2's 0.87, and 0.81 without the two whose prompt or grader changed. Intent was judged by a model, not by the person who owns the work; blank sheets for the author to grade sit next to the raw data. The result file lists all of it.
+Unfavourable too: intent was graded by a model, not by the person who owns the work. The author's 10-line sample sits next to the raw data, not yet graded, so the route verdict is provisional. Two tasks scored below the no-plugin arm (0.93 vs 0.97, 0.93 vs 1.00). The result file lists all of it.
 
 ## Install
 
