@@ -274,3 +274,20 @@ class GradingSheetTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+class RescoreTest(unittest.TestCase):
+    def test_author_weights_reproduce_reported_scores(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from rescore import v02_arms, arm_score, SCHEMES
+        arms = v02_arms()
+        w = SCHEMES["author (3,1,1)"]
+        self.assertAlmostEqual(arm_score(arms["with routes"], w), 0.867, places=3)
+        self.assertAlmostEqual(arm_score(arms["no routes"], w), 0.830, places=3)
+        self.assertAlmostEqual(arm_score(arms["no plugin"], w), 0.500, places=3)
+
+
+class FrozenTest(unittest.TestCase):
+    def test_edit_to_frozen_file_is_drift(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_frozen import drift
+        m = {"files": {"goal-csv-export/prompt.md": "0" * 64, "no-such-case/prompt.md": "0" * 64}}
+        self.assertEqual(drift(m), ["changed: goal-csv-export/prompt.md", "missing: no-such-case/prompt.md"])

@@ -128,6 +128,7 @@ What remains no matter how you answer the questions.
 - **It won't decide your taste for you.** With blank answers, the result falls back to the most likely answer.
 - **It won't draw your fence for you.** What counts as fatal is decided by someone who knows the product.
 - **It won't make a weak model strong.** It only lets a strong model run with fewer ties.
+- **It is not measured below the frontier.** Every run uses the frontier model of its day. The claim that routes depreciate is tested only when the next frontier generation runs the same frozen cases.
 - **It won't replace agreement between people.** Intent broken between people has to be fixed by people.
 
 ## When to use it, when not to
