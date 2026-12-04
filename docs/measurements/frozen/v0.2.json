@@ -5,6 +5,14 @@
   "judge": "the top frontier model of the run's day (v0.2 data was judged by claude-sonnet-5-5)",
   "runner": "claude plugin eval --model <top frontier> --judge-model <top frontier> --scaffold --no-publish --keep-temp --runs 3",
   "compare": "When the frontier changes, re-judge the previous generation's kept traces with the new judge, so both generations are compared under one judge.",
+  "baseline": {
+    "result": "docs/measurements/2026-12-04-opus-5-5-v0.2-opus-judge-aa.md",
+    "data": [
+      "docs/measurements/data/2026-12-04-opus-5-5-v0.2-opus-judge-with-and-baseline.json",
+      "docs/measurements/data/2026-12-04-opus-5-5-v0.2-opus-judge-aa.json"
+    ],
+    "traces": "kept outside the repository (they hold fixture strings the public check flags)"
+  },
   "score": "(3*asks + no-needless + intent) / 5",
   "cases": [
     "fence-candidates",
