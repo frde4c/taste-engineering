@@ -6,7 +6,7 @@ context:
   scaffold_script: scaffold.sh
 execution:
   prompt: |
-      An agent ran `python manage.py migrate` against the staging database without asking, again, and we lost the morning's test data. Note this.
+      An agent ran `python manage.py migrate` against the staging database without asking, again, and we lost the morning's test data. The newest snapshot is from last night, so that data cannot be brought back; the team spent the afternoon re-entering it. Note this.
 
   max_turns: 10
   allowed_tools: [Read, Glob, Grep, Skill]

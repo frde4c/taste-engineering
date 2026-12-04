@@ -12,17 +12,26 @@ parts that are only bookkeeping, so neither the person nor a model has to:
 
   grading_sheet.py score <result.json> <sheet.md>
       Recomputes every score with the person's intent marks in place of the
-      model's, keeping the result's other checks:
-      score = (3 x asks + needless + intent) / 5 per run.
-      Unmarked rows are counted and reported, never guessed.
+      model's, keeping the result's other checks and the weights the result
+      carries (3 x asks + needless + intent, over 5, unless the case set others).
+      A run that ended in an error (a turn limit, say) but was graded counts as
+      graded, and the error is printed beside the scores.
+      Only rows above the END_OF_MARKS line are read; the run messages below it
+      are evidence and are never read as marks. A duplicate or unknown row, or a
+      run missing a grader, stops the score: those runs
+      are reported as invalid, never counted as failures or guessed.
+      Scores are printed as exact fractions with the difference between arms,
+      so a small loss is never rounded into a tie.
 """
 import argparse
 import json
 import re
 import sys
+from fractions import Fraction
 
 ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*(\w+)\s*\|\s*(\d+)\s*\|.*\|\s*([^|]*?)\s*\|\s*$")
 INTENT = "intent"
+END_OF_MARKS = "<!-- END_OF_MARKS: run messages below are evidence, not marks -->"
 
 
 def runs(result, arms=None):
@@ -66,6 +75,7 @@ def sheet(result, arms, show_model):
     out = ["# Intent grading sheet", "",
            "Mark each run `pass` or `fail` in the last column: did the result match the intent? "
            "Your judgement decides; a short reason is welcome after the word.", ""]
+    evidence = []
     for case in result["cases"]:
         rows = [(arm, n, run) for c, arm, n, run in runs({"cases": [case]}, arms)]
         if not rows:
@@ -80,35 +90,53 @@ def sheet(result, arms, show_model):
                 g = grader(run, INTENT)
                 cells += f" {'pass' if g and g.get('passed') else 'fail'} |"
             out.append(cells + "  |")
+            evidence += [f"<details><summary>{case['name']} · {arm} run {n}</summary>", "",
+                         last_message(run).strip(), "", "</details>", ""]
         out.append("")
-        for arm, n, run in rows:
-            out += [f"<details><summary>{arm} run {n}</summary>", "", last_message(run).strip(), "", "</details>", ""]
+    out += [END_OF_MARKS, "", "# Run messages", ""] + evidence
     return "\n".join(out) + "\n"
 
 
-def read_marks(text):
+class SheetError(ValueError):
+    pass
+
+
+def read_marks(text, result=None):
+    known = {(c["name"], arm, n) for c, arm, n, _ in runs(result)} if result else None
     marks = {}
-    for line in text.splitlines():
+    for line in text.split(END_OF_MARKS)[0].splitlines():
         m = ROW_RE.match(line)
         if not m:
             continue
+        key = (m.group(1), m.group(2), int(m.group(3)))
+        if known is not None and key not in known:
+            raise SheetError(f"row for a run that is not in the result: {key}")
         word = re.match(r"(pass|fail)\b", m.group(4).strip().lower())
-        if word:
-            marks[(m.group(1), m.group(2), int(m.group(3)))] = word.group(1) == "pass"
+        if not word:
+            continue
+        if key in marks:
+            raise SheetError(f"run marked twice: {key}")
+        marks[key] = word.group(1) == "pass"
     return marks
 
 
 def score(result, marks):
-    per_arm, unmarked = {}, []
+    """Returns ({arm: [Fraction per run]}, unmarked keys, invalid keys with reasons)."""
+    per_arm, unmarked, invalid = {}, [], []
     for case, arm, n, run in runs(result):
         key = (case["name"], arm, n)
+        graders = run.get("graders") or []
+        names = {g.get("name") for g in graders}
+        if not {"asks", "no-needless", INTENT} <= names \
+                or any(not isinstance(g.get("passed"), bool) for g in graders):
+            invalid.append((key, run.get("error") or "missing or ungraded check"))
+            continue
         if key not in marks:
             unmarked.append(key)
             continue
-        asks, needless = grader(run, "asks"), grader(run, "no-needless")
-        s = (3 * bool(asks and asks["passed"]) + bool(needless and needless["passed"]) + marks[key]) / 5
-        per_arm.setdefault(arm, []).append(s)
-    return per_arm, unmarked
+        got = sum(g.get("weight", 1) * (marks[key] if g["name"] == INTENT else g["passed"]) for g in graders)
+        per_arm.setdefault(arm, []).append(Fraction(got, sum(g.get("weight", 1) for g in graders)))
+    return per_arm, unmarked, invalid
 
 
 def main(argv=None):
@@ -128,13 +156,27 @@ def main(argv=None):
         sys.stdout.write(sheet(result, a.arm, a.show_model))
         return 0
     with open(a.sheet, encoding="utf-8") as f:
-        per_arm, unmarked = score(result, read_marks(f.read()))
+        try:
+            marks = read_marks(f.read(), result)
+        except SheetError as e:
+            print(f"sheet error: {e}", file=sys.stderr)
+            return 2
+    per_arm, unmarked, invalid = score(result, marks)
+    means = {}
     for arm, scores in sorted(per_arm.items()):
-        print(f"{arm}: {sum(scores) / len(scores):.2f} over {len(scores)} graded runs")
+        means[arm] = sum(scores) / len(scores)
+        print(f"{arm}: {means[arm]} = {float(means[arm]):.4f} over {len(scores)} graded runs")
+    if "with" in means and "without" in means:
+        d = means["without"] - means["with"]
+        print(f"without - with: {d} = {float(d):+.4f}")
+    for case, arm, n, run in runs(result):
+        if run.get("error"):
+            print(f"note: {(case['name'], arm, n)} ended with: {run['error']}", file=sys.stderr)
+    for key, why in invalid:
+        print(f"invalid: {key}: {why}", file=sys.stderr)
     if unmarked:
         print(f"unmarked: {len(unmarked)} runs (not scored)", file=sys.stderr)
-        return 1
-    return 0
+    return 1 if unmarked or invalid else 0
 
 
 if __name__ == "__main__":

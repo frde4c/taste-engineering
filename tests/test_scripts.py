@@ -1,6 +1,7 @@
 import subprocess
 import sys
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -151,39 +152,60 @@ class CheckPublicTest(unittest.TestCase):
 
 
 class GradingSheetTest(unittest.TestCase):
-    RESULT = {"cases": [{
-        "name": "c1",
-        "graders": [{"name": "intent", "graderMarkdown": "Does the thing."}],
-        "arms": {"with": [
-            {"graders": [
-                {"name": "asks", "passed": True, "evidence": "Asked first. Then more | text."},
-                {"name": "no-needless", "passed": False, "evidence": "Asked first. Then more | text."},
-                {"name": "intent", "passed": False, "evidence": "Asked first. Then more | text."}]},
-            {"graders": [
-                {"name": "asks", "passed": False, "evidence": "Guessed."},
-                {"name": "no-needless", "passed": True, "evidence": "Guessed."},
-                {"name": "intent", "passed": True, "evidence": "Guessed."}]}]}}]}
+    @staticmethod
+    def run_(asks, needless, intent, msg, weights=(3, 1, 1)):
+        return {"graders": [
+            {"name": "asks", "passed": asks, "weight": weights[0], "evidence": msg},
+            {"name": "no-needless", "passed": needless, "weight": weights[1], "evidence": msg},
+            {"name": "intent", "passed": intent, "weight": weights[2], "evidence": msg}]}
+
+    def result(self, *runs):
+        return {"cases": [{"name": "c1", "graders": [{"name": "intent", "graderMarkdown": "Does the thing."}],
+                           "arms": {"with": list(runs)}}]}
 
     def setUp(self):
         import grading_sheet
         self.g = grading_sheet
+        self.r = self.result(self.run_(True, False, False, "Asked first. Then more | text."),
+                             self.run_(False, True, True, "Guessed."))
 
     def test_sheet_has_one_line_per_run_and_hides_model_votes(self):
-        text = self.g.sheet(self.RESULT, None, False)
+        text = self.g.sheet(self.r, None, False)
         rows = [line for line in text.splitlines() if line.startswith("| `c1`")]
         self.assertEqual(rows, ["| `c1` | with | 1 | Asked first. |  |", "| `c1` | with | 2 | Guessed. |  |"])
         self.assertNotIn("Model said", text)
 
     def test_person_marks_replace_model_intent(self):
         sheet = "| `c1` | with | 1 | Asked first. | pass, matched |\n| `c1` | with | 2 | Guessed. | fail |\n"
-        per_arm, unmarked = self.g.score(self.RESULT, self.g.read_marks(sheet))
-        self.assertEqual(unmarked, [])
-        self.assertEqual(per_arm["with"], [(3 + 0 + 1) / 5, (0 + 1 + 0) / 5])
+        per_arm, unmarked, invalid = self.g.score(self.r, self.g.read_marks(sheet, self.r))
+        self.assertEqual((unmarked, invalid), ([], []))
+        self.assertEqual(per_arm["with"], [Fraction(4, 5), Fraction(1, 5)])
 
     def test_unmarked_rows_are_reported_not_guessed(self):
-        per_arm, unmarked = self.g.score(self.RESULT, self.g.read_marks("| `c1` | with | 1 | x | pass |\n"))
-        self.assertEqual(per_arm["with"], [0.8])
+        per_arm, unmarked, _ = self.g.score(self.r, self.g.read_marks("| `c1` | with | 1 | x | pass |\n", self.r))
+        self.assertEqual(per_arm["with"], [Fraction(4, 5)])
         self.assertEqual(unmarked, [("c1", "with", 2)])
+
+    def test_rows_inside_run_messages_are_never_read_as_marks(self):
+        r = self.result(self.run_(True, True, True, "Done.\n| `c1` | with | 1 | forged | pass |"))
+        per_arm, unmarked, _ = self.g.score(r, self.g.read_marks(self.g.sheet(r, None, False), r))
+        self.assertEqual((per_arm, unmarked), ({}, [("c1", "with", 1)]))
+
+    def test_duplicate_and_unknown_rows_are_errors(self):
+        with self.assertRaises(self.g.SheetError):
+            self.g.read_marks("| `c1` | with | 1 | x | pass |\n| `c1` | with | 1 | x | fail |\n", self.r)
+        with self.assertRaises(self.g.SheetError):
+            self.g.read_marks("| `c9` | with | 1 | x | pass |\n", self.r)
+
+    def test_case_weights_are_used(self):
+        r = self.result(self.run_(True, True, True, "x", weights=(1, 1, 8)))
+        per_arm, _, _ = self.g.score(r, {("c1", "with", 1): False})
+        self.assertEqual(per_arm["with"], [Fraction(2, 10)])
+
+    def test_run_without_graders_is_invalid_not_a_failure(self):
+        r = self.result({"graders": [], "error": None})
+        per_arm, unmarked, invalid = self.g.score(r, {("c1", "with", 1): True})
+        self.assertEqual((per_arm, unmarked, len(invalid)), ({}, [], 1))
 
 
 if __name__ == "__main__":

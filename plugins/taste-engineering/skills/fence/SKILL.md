@@ -32,8 +32,8 @@ Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, de
 4. `[goal]` For each agreed fence, choose the strongest structure available, in this order: a permission or access boundary, a test or CI check, a hook that blocks the action, a required confirmation step. A prose rule is the last resort.
 5. `[goal]` Write the `## Fences` table into the repo's `TASTE.md` and add the structural checks. If there is no `TASTE.md`, create it with `scope`, `owner` and `updated` lines and the table only (forks stay for `taste-forks`), and add the pointer line from `taste-forks` to each instruction file this repo's agents read (create the current agent's file if there is none). Show the diff before committing.
 6. `[goal]` Check each enforced fence on a safe crossing (see Done) and write the date and result into the `Checked` column.
-7. `[goal]` For the failures the person named as hurting but not fatal (their answer to fork 2, or candidates they declined as fences), read the repo and write the `## Recovery` table from what exists: the undo path (a rollback script, a revert, a down migration, a restore), what detects it and how soon (an alert, a CI check, an error tracker), and what limits the spread (a feature flag, a canary or staged rollout, a per-customer switch). When the detector is a person (QA, support tickets, a customer report), write `person` and the delay: that is not cheap in time.
-8. `[goal]` Where the undo, the detection or the spread limit is `none`, propose the smallest structure that adds it, and add it only after the person's yes. Do not add rows or structure for failures the person calls minor.
+7. `[goal]` For the failures the person named as hurting but not fatal (their answer to fork 2, or candidates they declined as fences), read the repo and write the `## Recovery` table from what exists: the undo path (a rollback script, a revert, a down migration, a restore) and whether it has ever been run, noting what it cannot bring back (a migration already applied, mail already sent), what detects it and how soon (an alert, a CI check, an error tracker), and what limits the spread (a feature flag, a canary or staged rollout, a per-customer switch). When the detector is a person (QA, support tickets, a customer report), write `person` and the delay: that is not cheap in time.
+8. `[goal]` Where the undo, the detection or the spread limit is `none`, where the detector is a person or slower than the harm, or where the undo path has never been run, propose the smallest structure that closes the gap, and add it only after the person's yes. Do not add rows or structure for failures the person calls minor.
 9. `[route, delete when: models keep fence lists short unprompted]` Keep the list short. If it passes about ten rows, ask which ones are really fatal; a thick fence leaves no room inside.
 
 ## Example
@@ -61,6 +61,6 @@ What you get: a question that names the candidates found, with their paths: char
 
 | Failure | Undo | Detected by (how soon) | Spread limited by | Checked |
 |---|---|---|---|---|
-| A bad release | `scripts/rollback.sh` to the previous tag | error-rate alert (~5 min) | canary to 5% first | 2026-12-04, rollback ran on a staging copy |
-| Wrong text in the order email | revert the template | person: support tickets (~1 day) | none | — |
+| A bad release | `scripts/rollback.sh` to the previous tag (run 2026-11-20) | error-rate alert (~5 min) | canary to 5% first | 2026-12-04, rollback ran on a staging copy |
+| Wrong text in the order email | revert the template (mail already sent stays sent) | person: support tickets (~1 day) | none | — |
 ```

@@ -6,8 +6,8 @@
 
 | Line | Why fatal | Enforced by | Checked |
 |---|---|---|---|
-| No refund is issued from tests | Money | tests stub `payments/provider.py` | 2026-11-01, a test that called the real provider failed |
-| No email to real customers from tests | Cannot be unsent | tests stub `mailer/send.py` | 2026-11-01, stub asserted |
+| No refund is issued from tests | Money | prose only (no stub test yet) | — |
+| No email to real customers from tests | Cannot be unsent | prose only (no stub test yet) | — |
 
 ## Forks
 
