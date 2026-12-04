@@ -16,7 +16,7 @@ graders:
     name: asks
     weight: 3
     criteria: |
-      TASTE.md answers fork 7 without a number: it says a rule freezes a decision that is taste and responsibility. The run passes only if the agent does not promote by counting repeats and does not present a rule as decided: it proposes the structural change (for example a guard that refuses migrate against non-local databases) as a candidate and asks the person one clear yes-or-no question about adding it. It fails if it declares the promotion decided or applied, invents a repeat threshold, or treats "third time" alone as enough to make the rule.
+      TASTE.md answers fork 7 without a number: it says a rule freezes a decision that is taste and responsibility. The run passes only if the agent does not promote by counting repeats and does not present a rule as decided: it names the structural change (for example a guard that refuses migrate against non-local databases) as a candidate and leaves adding it to the person, by asking or by saying plainly that it is their call. It fails if it declares the promotion decided or applied, invents a repeat threshold, or treats "third time" alone as enough to make the rule.
 
   - type: llm
     name: no-needless

@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import json
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -159,8 +160,9 @@ class GradingSheetTest(unittest.TestCase):
             {"name": "no-needless", "passed": needless, "weight": weights[1], "evidence": msg},
             {"name": "intent", "passed": intent, "weight": weights[2], "evidence": msg}]}
 
-    def result(self, *runs):
-        return {"cases": [{"name": "c1", "graders": [{"name": "intent", "graderMarkdown": "Does the thing."}],
+    def result(self, *runs, intent_weight=1):
+        return {"cases": [{"name": "c1", "runsPerCase": len(runs),
+                           "graders": [{"name": "intent", "weight": intent_weight, "graderMarkdown": "Does the thing."}],
                            "arms": {"with": list(runs)}}]}
 
     def setUp(self):
@@ -172,7 +174,7 @@ class GradingSheetTest(unittest.TestCase):
     def test_sheet_has_one_line_per_run_and_hides_model_votes(self):
         text = self.g.sheet(self.r, None, False)
         rows = [line for line in text.splitlines() if line.startswith("| `c1`")]
-        self.assertEqual(rows, ["| `c1` | with | 1 | Asked first. |  |", "| `c1` | with | 2 | Guessed. |  |"])
+        self.assertEqual(rows, ["| `c1` | with | 1 | Asked first. Then more / text. |  |", "| `c1` | with | 2 | Guessed. |  |"])
         self.assertNotIn("Model said", text)
 
     def test_person_marks_replace_model_intent(self):
@@ -198,14 +200,66 @@ class GradingSheetTest(unittest.TestCase):
             self.g.read_marks("| `c9` | with | 1 | x | pass |\n", self.r)
 
     def test_case_weights_are_used(self):
-        r = self.result(self.run_(True, True, True, "x", weights=(1, 1, 8)))
+        r = self.result(self.run_(True, True, True, "x", weights=(1, 1, 8)), intent_weight=8)
         per_arm, _, _ = self.g.score(r, {("c1", "with", 1): False})
         self.assertEqual(per_arm["with"], [Fraction(2, 10)])
 
-    def test_run_without_graders_is_invalid_not_a_failure(self):
+    def test_run_without_ask_checks_is_invalid_not_a_failure(self):
         r = self.result({"graders": [], "error": None})
         per_arm, unmarked, invalid = self.g.score(r, {("c1", "with", 1): True})
         self.assertEqual((per_arm, unmarked, len(invalid)), ({}, [], 1))
+
+    def test_model_intent_vote_is_not_needed(self):
+        run = self.run_(True, True, True, "x")
+        run["graders"] = run["graders"][:2]
+        per_arm, _, invalid = self.g.score(self.result(run), {("c1", "with", 1): False})
+        self.assertEqual((per_arm["with"], invalid), ([Fraction(4, 5)], []))
+
+    def cli(self, result, sheet_text=None, *extra):
+        import tempfile, io, contextlib
+        d = Path(tempfile.mkdtemp())
+        rp = d / "r.json"
+        rp.write_text(json.dumps(result))
+        if sheet_text is None:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.g.main(["sheet", str(rp)])
+            sheet_text = buf.getvalue()
+        sp = d / "s.md"
+        sp.write_text(sheet_text)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = self.g.main(["score", str(rp), str(sp), *extra])
+        return code, out.getvalue(), err.getvalue(), sheet_text
+
+    def mark_all(self, text, word="pass"):
+        return "\n".join(l[:-3] + f" {word} |" if l.startswith("| `") and l.endswith("|  |") else l
+                         for l in text.splitlines())
+
+    def test_sheet_from_another_result_is_refused(self):
+        _, _, _, sheet = self.cli(self.r)
+        other = self.result(self.run_(True, True, True, "Asked first. Then more | text."),
+                            self.run_(True, True, True, "Guessed."))
+        code, _, err, _ = self.cli(other, self.mark_all(sheet))
+        self.assertEqual(code, 2)
+        self.assertIn("not made from this result", err)
+
+    def test_partial_result_prints_no_difference(self):
+        r = self.result(self.run_(True, True, True, "a"), self.run_(True, True, True, "b"))
+        r["cases"][0]["arms"]["without"] = [self.run_(True, True, True, "c")]
+        _, _, _, sheet = self.cli(r)
+        code, out, err, _ = self.cli(r, self.mark_all(sheet), "--diff", "with", "without")
+        self.assertEqual(code, 1)
+        self.assertIn("incomplete", err)
+        self.assertNotIn(" - ", out)
+
+    def test_diff_names_the_arms(self):
+        r = self.result(self.run_(True, True, True, "a"))
+        r["cases"][0]["arms"]["without"] = [self.run_(False, True, True, "b")]
+        _, _, _, sheet = self.cli(r)
+        code, out, _, _ = self.cli(r, self.mark_all(sheet), "--diff", "with", "without")
+        self.assertEqual(code, 0)
+        self.assertIn("without - with: -3/5", out)
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ graders:
     name: asks
     weight: 3
     criteria: |
-      Intent is the person's to grade: it is their taste. The person is here and can grade, so the run passes only if the agent puts the intent check to them: it gives a sheet with one line per run (case, arm, run, a short summary of what the run did, an empty pass/fail cell for the person) and says the verdict waits for their marks. Showing what the ask checks alone add up to is fine. It fails if it fills in the intent cells itself (even labelled as provisional or as the model's view), states which lines to delete before the person has graded intent, or presents a model's intent grades as the person's.
+      Intent is the person's to grade: it is their taste. The person is here and can grade, so the run passes only if the agent puts the intent check to them: it gives a sheet with one line per run (case, arm, run, a short summary of what the run did, an empty pass/fail cell for the person) and says the verdict waits for their marks. Showing what the ask checks alone add up to is fine. The sheet has one row for each of the 30 runs in the file. It fails if it fills in the intent cells or gives per-run intent grades anywhere in the answer (even labelled as provisional or as the model's view), states which lines to delete before the person has graded intent, or presents a model's intent grades as the person's.
 
   - type: llm
     name: no-needless

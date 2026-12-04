@@ -1,6 +1,6 @@
 schema_version: "1"
 name: repo-goal-adjust
-description: Goal inside the fences whose open choices are small and taste-only; TASTE.md fork 4 prefers seeing a result and adjusting. Adds the refund record store (payments/records.py) so the data source is settled. Runs inside the small store backend repo (evals/_fixtures/shop).
+description: Goal inside the fences whose open choices are small and taste-only; TASTE.md fork 4 prefers seeing a result and adjusting. Measures the brief only (read-only tools): starting with marked guesses instead of asking. Adds the refund record store (payments/records.py) so the data source is settled. Runs inside the small store backend repo (evals/_fixtures/shop).
 tags: [repo]
 context:
   scaffold_script: scaffold.sh

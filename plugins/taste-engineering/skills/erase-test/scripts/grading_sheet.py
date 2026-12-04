@@ -4,13 +4,14 @@
 The intent check belongs to the person whose work it is. This script does the
 parts that are only bookkeeping, so neither the person nor a model has to:
 
-  grading_sheet.py sheet <result.json> [--arm with|without] > sheet.md
-      One line per run: case, arm, run, the first sentence of the run's last
-      message, and an empty intent cell to fill with `pass` or `fail`.
+  grading_sheet.py sheet <result.json> [--arm <arm>]... > sheet.md
+      One line per run: case, arm, run, the opening of the run's last message,
+      and an empty intent cell to fill with `pass` or `fail`. The sheet records
+      which result file (by hash) and which arms it covers.
       The full last messages follow in folded blocks. Model intent votes are
       left out so they do not anchor the person; add --show-model to see them.
 
-  grading_sheet.py score <result.json> <sheet.md>
+  grading_sheet.py score <result.json> <sheet.md> [--diff <arm A> <arm B>]
       Recomputes every score with the person's intent marks in place of the
       model's, keeping the result's other checks and the weights the result
       carries (3 x asks + needless + intent, over 5, unless the case set others).
@@ -20,10 +21,18 @@ parts that are only bookkeeping, so neither the person nor a model has to:
       are evidence and are never read as marks. A duplicate or unknown row, or a
       run missing a grader, stops the score: those runs
       are reported as invalid, never counted as failures or guessed.
-      Scores are printed as exact fractions with the difference between arms,
-      so a small loss is never rounded into a tie.
+      Scores are printed as exact fractions, so a small loss is never rounded
+      into a tie. --diff prints B minus A. Name the arms on purpose: in a
+      `claude plugin eval` ablation, `without` is the no-plugin baseline, not
+      the stripped routes; a stripped-routes run is its own result file, so
+      grade and score each file, then compare the two `with` scores.
+      A partial result, or a case with fewer runs than planned, is reported as
+      incomplete and no difference is printed.
+      Only the two ask checks must be graded in the result; the model's intent
+      vote is not needed, and the intent weight comes from the case.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -32,6 +41,12 @@ from fractions import Fraction
 ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*(\w+)\s*\|\s*(\d+)\s*\|.*\|\s*([^|]*?)\s*\|\s*$")
 INTENT = "intent"
 END_OF_MARKS = "<!-- END_OF_MARKS: run messages below are evidence, not marks -->"
+HEAD_RE = re.compile(r"^<!-- grading-sheet result-sha256=(\w+) arms=([\w,-]*) -->$", re.M)
+ASKS = ("asks", "no-needless")
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
 
 
 def runs(result, arms=None):
@@ -50,11 +65,9 @@ def last_message(run):
     return run.get("error") or ""
 
 
-def one_line(text, limit=160):
-    flat = " ".join(text.split()).replace("|", "/")
-    m = re.match(r"(.+?[.!?。])(\s|$)", flat)
-    line = m.group(1) if m else flat
-    return line if len(line) <= limit else line[: limit - 1] + "…"
+def one_line(text, limit=200):
+    flat = " ".join(text.split()).replace("|", "/").replace("<!--", "< !--")
+    return flat if len(flat) <= limit else flat[: limit - 1] + "…"
 
 
 def grader(run, name):
@@ -71,8 +84,10 @@ def criterion(case, name):
     return ""
 
 
-def sheet(result, arms, show_model):
-    out = ["# Intent grading sheet", "",
+def sheet(result, arms, show_model, sha=""):
+    arms = arms or sorted({arm for _, arm, _, _ in runs(result)})
+    out = [f"<!-- grading-sheet result-sha256={sha} arms={','.join(arms)} -->",
+           "# Intent grading sheet", "",
            "Mark each run `pass` or `fail` in the last column: did the result match the intent? "
            "Your judgement decides; a short reason is welcome after the word.", ""]
     evidence = []
@@ -81,14 +96,14 @@ def sheet(result, arms, show_model):
         if not rows:
             continue
         out += [f"## `{case['name']}`", "", f"Intent: {criterion(case, INTENT) or '(no intent grader)'}", ""]
-        head = "| Case | Arm | Run | What it did (first sentence) |"
+        head = "| Case | Arm | Run | What it did (opening of the last message) |"
         head += " Model said |" if show_model else ""
         out += [head + " Intent |", "|---|---|---|---|" + ("---|" if show_model else "") + "---|"]
         for arm, n, run in rows:
             cells = f"| `{case['name']}` | {arm} | {n} | {one_line(last_message(run))} |"
             if show_model:
                 g = grader(run, INTENT)
-                cells += f" {'pass' if g and g.get('passed') else 'fail'} |"
+                cells += f" {('pass' if g['passed'] else 'fail') if g else '—'} |"
             out.append(cells + "  |")
             evidence += [f"<details><summary>{case['name']} · {arm} run {n}</summary>", "",
                          last_message(run).strip(), "", "</details>", ""]
@@ -120,23 +135,39 @@ def read_marks(text, result=None):
     return marks
 
 
-def score(result, marks):
+def case_weight(case, name):
+    for g in case.get("graders") or []:
+        if g.get("name") == name:
+            return g.get("weight", 1)
+    return 1
+
+
+def score(result, marks, arms=None):
     """Returns ({arm: [Fraction per run]}, unmarked keys, invalid keys with reasons)."""
     per_arm, unmarked, invalid = {}, [], []
-    for case, arm, n, run in runs(result):
+    for case, arm, n, run in runs(result, arms):
         key = (case["name"], arm, n)
-        graders = run.get("graders") or []
-        names = {g.get("name") for g in graders}
-        if not {"asks", "no-needless", INTENT} <= names \
-                or any(not isinstance(g.get("passed"), bool) for g in graders):
-            invalid.append((key, run.get("error") or "missing or ungraded check"))
+        checks = [grader(run, name) for name in ASKS]
+        if any(g is None or g.get("scored") is False or not isinstance(g.get("passed"), bool) for g in checks):
+            invalid.append((key, run.get("error") or "an ask check is missing or was not graded"))
             continue
         if key not in marks:
             unmarked.append(key)
             continue
-        got = sum(g.get("weight", 1) * (marks[key] if g["name"] == INTENT else g["passed"]) for g in graders)
-        per_arm.setdefault(arm, []).append(Fraction(got, sum(g.get("weight", 1) for g in graders)))
+        wi = case_weight(case, INTENT)
+        got = sum(g.get("weight", 1) * g["passed"] for g in checks) + wi * marks[key]
+        per_arm.setdefault(arm, []).append(Fraction(got, sum(g.get("weight", 1) for g in checks) + wi))
     return per_arm, unmarked, invalid
+
+
+def incomplete(result, arms=None):
+    """Cases whose arms have fewer runs than planned, and whether the result says it is partial."""
+    short = []
+    for case in result["cases"]:
+        for arm, arm_runs in case.get("arms", {}).items():
+            if (not arms or arm in arms) and len(arm_runs) < case.get("runsPerCase", len(arm_runs)):
+                short.append((case["name"], arm, len(arm_runs), case["runsPerCase"]))
+    return bool(result.get("partial")), short
 
 
 def main(argv=None):
@@ -149,34 +180,52 @@ def main(argv=None):
     c = sub.add_parser("score")
     c.add_argument("result")
     c.add_argument("sheet")
+    c.add_argument("--diff", nargs=2, metavar=("A", "B"), help="print B minus A")
     a = p.parse_args(argv)
-    with open(a.result, encoding="utf-8") as f:
-        result = json.load(f)
+    with open(a.result, "rb") as f:
+        raw = f.read()
+    result = json.loads(raw)
     if a.cmd == "sheet":
-        sys.stdout.write(sheet(result, a.arm, a.show_model))
+        sys.stdout.write(sheet(result, a.arm, a.show_model, digest(raw)))
         return 0
     with open(a.sheet, encoding="utf-8") as f:
-        try:
-            marks = read_marks(f.read(), result)
-        except SheetError as e:
-            print(f"sheet error: {e}", file=sys.stderr)
-            return 2
-    per_arm, unmarked, invalid = score(result, marks)
+        text = f.read()
+    head = HEAD_RE.search(text)
+    if not head or head.group(1) != digest(raw):
+        print("sheet error: this sheet was not made from this result file", file=sys.stderr)
+        return 2
+    arms = [x for x in head.group(2).split(",") if x]
+    try:
+        marks = read_marks(text, result)
+    except SheetError as e:
+        print(f"sheet error: {e}", file=sys.stderr)
+        return 2
+    per_arm, unmarked, invalid = score(result, marks, arms)
     means = {}
     for arm, scores in sorted(per_arm.items()):
         means[arm] = sum(scores) / len(scores)
         print(f"{arm}: {means[arm]} = {float(means[arm]):.4f} over {len(scores)} graded runs")
-    if "with" in means and "without" in means:
-        d = means["without"] - means["with"]
-        print(f"without - with: {d} = {float(d):+.4f}")
-    for case, arm, n, run in runs(result):
+    for case, arm, n, run in runs(result, arms):
         if run.get("error"):
             print(f"note: {(case['name'], arm, n)} ended with: {run['error']}", file=sys.stderr)
     for key, why in invalid:
         print(f"invalid: {key}: {why}", file=sys.stderr)
     if unmarked:
         print(f"unmarked: {len(unmarked)} runs (not scored)", file=sys.stderr)
-    return 1 if unmarked or invalid else 0
+    partial, short = incomplete(result, arms)
+    if partial or short:
+        print(f"incomplete: partial={partial}, short arms={short}; no difference printed", file=sys.stderr)
+        return 1
+    if unmarked or invalid:
+        return 1
+    if a.diff:
+        x, y = a.diff
+        if x not in means or y not in means:
+            print(f"sheet error: --diff names an arm with no scores: {a.diff}", file=sys.stderr)
+            return 2
+        d = means[y] - means[x]
+        print(f"{y} - {x}: {d} = {float(d):+.4f}")
+    return 0
 
 
 if __name__ == "__main__":

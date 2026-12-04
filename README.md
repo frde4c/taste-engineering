@@ -158,9 +158,9 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 
 - `Interview me about how you should work with me on this repo.` One question at a time. Your answers go into `TASTE.md` in your words; what you don't answer stays `open`.
 - `What should agents never do in this repo?` Proposes fences from the repo, adds only the ones you agree to, and enforces them with a check, not a sentence.
-- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks, when to stop and ask. What your request already settles counts as agreed; a fork the agent only proposes is asked before anything runs. Copy, screens and other taste-heavy work get a drive instead.
-- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. A new rule needs repeats, real damage and a way to block it in structure. A fence that was crossed gets its check repaired instead.
-- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions and reports what lost. Without a runner that can do that, it reports inconclusive and deletes nothing.
+- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks, when to stop and ask. What your request already settles counts as agreed; a fork the agent only proposes is asked before anything runs, unless your answer to question 4 lets it guess: then it starts with the guess marked and you adjust from the result. Copy, screens and other taste-heavy work get a drive when that taste is still open.
+- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. A repeat is sorted first: left for the next model, accepted, or a structure of ours fixed small. A new rule needs real damage that recovery can't keep small, a way to block it in structure, and the repeat count you set, or your yes. A fence that was crossed gets its check repaired instead.
+- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions, hands you a one-line-per-run sheet to grade intent, and reports what lost. Without a runner that can do that, it reports inconclusive and deletes nothing.
 
 ## Measured
 
