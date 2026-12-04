@@ -236,6 +236,21 @@ class GradingSheetTest(unittest.TestCase):
         return "\n".join(l[:-3] + f" {word} |" if l.startswith("| `") and l.endswith("|  |") else l
                          for l in text.splitlines())
 
+    def test_score_saves_only_complete_scores_and_says_model_only_is_provisional(self):
+        import tempfile
+        _, _, _, sheet = self.cli(self.r)
+        model = sheet.replace(" -->", " grader=model:m -->", 1)
+        save = Path(tempfile.mkdtemp()) / "scores.json"
+        code, out, _, _ = self.cli(self.r, self.mark_all(model), "--save", str(save))
+        self.assertEqual(code, 0)
+        self.assertIn("provisional", out)
+        self.assertEqual(json.loads(save.read_text()), {"provisional": True, "scores": {"with": {"c1": [0.8, 0.4]}}})
+        save2 = Path(tempfile.mkdtemp()) / "scores.json"
+        half = self.mark_all(model).replace("| pass |", "|  |", 1)
+        code, _, _, _ = self.cli(self.r, half, "--save", str(save2))
+        self.assertEqual(code, 1)
+        self.assertFalse(save2.exists())
+
     def test_sheet_from_another_result_is_refused(self):
         _, _, _, sheet = self.cli(self.r)
         other = self.result(self.run_(True, True, True, "Asked first. Then more | text."),
@@ -271,6 +286,120 @@ class GradingSheetTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("without - with: -3/5", out)
 
+    def test_model_votes_mark_split_and_person_overrides(self):
+        calls = iter([(True, 0.01), (True, 0.01), (False, 0.01), (False, 0.01), (False, 0.01), (False, 0.01)])
+        marks, cost, failed = self.g.judge(self.r, None, [], 3, "m", 1, ask=lambda p, m, c: next(calls))
+        self.assertEqual(failed, [])
+        self.assertEqual(marks[("c1", "with", 1)], "pass (model 2/3 pass, split)")
+        self.assertEqual(marks[("c1", "with", 2)], "fail (model 0/3 pass)")
+        self.assertAlmostEqual(cost, 0.06)
+        model = self.g.sheet(self.r, None, False, "h", marks=marks, grader_id="model:m")
+        self.assertIn("grader=model:m -->", model)
+        self.assertEqual(self.g.read_marks(model, self.r), {("c1", "with", 1): True, ("c1", "with", 2): False})
+
+    def test_failed_vote_leaves_the_run_unjudged(self):
+        def ask(p, m, c):
+            raise RuntimeError("exit 1")
+        marks, _, failed = self.g.judge(self.r, None, [], 2, "m", 1, ask=ask)
+        self.assertEqual(marks, {})
+        self.assertEqual(len(failed), 4)
+
+    def test_judge_refuses_a_case_folder_it_cannot_find(self):
+        r = self.result(self.run_(True, True, True, "x"))
+        r["cases"][0]["dir"] = "evals/no-such-case"
+        with self.assertRaises(self.g.SheetError):
+            self.g.judge(r, None, [], 1, "m", 1, ask=lambda p, m, c: (True, 0), plugin_dir="/nonexistent")
+
+    def test_agreement_routes_split_votes_weak_and_unsampled_kinds(self):
+        k = lambda name, n=1: (name, "with", n)
+        model = {k("goal-a"): True, k("goal-a", 2): True, k("fence-b"): False, k("fence-b", 2): True, k("ledger-c"): True}
+        split = {k("goal-a", 2): True}
+        person = {k("goal-a"): True, k("fence-b"): True}
+        per, weak, route = self.g.agreement(model, person, split)
+        self.assertEqual(per, {"goal": (1, 1), "fence": (0, 1)})
+        self.assertEqual(weak, {"fence"})
+        self.assertEqual(route, {k("goal-a", 2), k("fence-b", 2), k("ledger-c")})
+
+    def test_sample_spreads_over_kinds(self):
+        r = {"cases": [{"name": n, "arms": {"with": [{}, {}, {}]}} for n in ("repo-goal-x", "goal-y", "fence-z", "ledger-w")]}
+        picked = self.g.sample(r, None, 3, 0)
+        self.assertEqual(len(picked), 3)
+        self.assertEqual(len({self.g.kind(c) for c, _, _ in picked}), 3)
+        self.assertEqual(self.g.kind("repo-goal-adjust"), "goal")
+        self.assertEqual(self.g.kind("repo-landing-drive"), "goal")
+
+    def test_verdict_keep_wins_over_delete_and_ceiling_is_inconclusive(self):
+        v = self.g.verdict
+        self.assertEqual(v(-0.04, -0.01, 0.10, False), "keep")
+        self.assertEqual(v(-0.05, 0.08, 0.10, False), "delete")
+        self.assertEqual(v(-0.15, 0.08, 0.10, False), "inconclusive")
+        self.assertEqual(v(0.0, 0.0, 0.10, True), "inconclusive")
+
+    def test_compare_reports_ceiling_and_refuses_mismatched_cases(self):
+        a = {"c1": [1.0] * 3, "c2": [0.4] * 3, "c3": [0.6] * 3, "c4": [0.8] * 3, "c5": [0.2] * 3}
+        lines = self.g.compare(a, dict(a), 0.10, n=200)
+        self.assertIn("at the ceiling: 1 of 5", lines)
+        self.assertEqual(lines[-1], "verdict (margin 0.1): delete")
+        with self.assertRaises(self.g.SheetError):
+            self.g.compare(a, {"c1": [1.0]}, 0.10, n=200)
+        thin = {"c1": [0.8], "c2": [0.8]}
+        with self.assertRaises(self.g.SheetError):
+            self.g.compare(thin, dict(thin), 0.10, n=200)
+        self.assertEqual(len(self.g.compare(thin, dict(thin), None, n=200)), 3)
+        with self.assertRaises(self.g.SheetError):
+            self.g.compare(a, dict(a), 0.10, n=0)
+        with self.assertRaises(self.g.SheetError):
+            self.g.compare(a, dict(a), 0.10, n=200, min_runs=6)
+
+class RescoreTest(unittest.TestCase):
+    def test_author_weights_reproduce_reported_scores(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from rescore import v02_arms, arm_score, SCHEMES
+        arms = v02_arms()
+        w = SCHEMES["author (3,1,1)"]
+        self.assertAlmostEqual(arm_score(arms["with routes"], w), 0.867, places=3)
+        self.assertAlmostEqual(arm_score(arms["no routes"], w), 0.830, places=3)
+        self.assertAlmostEqual(arm_score(arms["no plugin"], w), 0.500, places=3)
+
+
+class FrozenTest(unittest.TestCase):
+    def test_edit_to_frozen_file_is_drift(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_frozen import drift
+        m = {"files": {"goal-csv-export/prompt.md": "0" * 64, "no-such-case/prompt.md": "0" * 64}}
+        self.assertEqual(drift(m), ["changed: goal-csv-export/prompt.md", "missing: no-such-case/prompt.md"])
+
+    def test_recorded_change_needs_reason_and_frozen_bytes_at_ref(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_frozen import drift, sha
+        good = sha(b"frozen")
+        m = {"ref": "abc", "files": {"goal-csv-export/prompt.md": good, "x/y.md": good},
+             "changed_since_freeze": {"goal-csv-export/prompt.md": "fixed grader, see ledger", "x/y.md": " "}}
+        self.assertEqual(drift(m, show=lambda ref, rel: b"frozen"), ["changed without a reason: x/y.md"])
+        self.assertEqual(drift(m, show=lambda ref, rel: None)[0], "frozen bytes not reachable at ref: goal-csv-export/prompt.md")
+        self.assertEqual(drift(m, show=lambda ref, rel: b"other")[0], "ref does not hold the frozen bytes: goal-csv-export/prompt.md")
+
+    def test_check_ref_needs_every_frozen_file_at_ref(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_frozen import drift, sha
+        m = {"ref": "abc", "files": {"x/y.md": sha(b"a")}}
+        self.assertEqual(drift(m, show=lambda ref, rel: None, check_ref=True)[0], "not exportable from ref: x/y.md")
+
+    def test_change_listed_for_unfrozen_file_is_refused(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_frozen import drift
+        self.assertEqual(drift({"ref": "abc", "files": {}, "changed_since_freeze": {"new/case.yaml": "why"}}),
+                         ["listed as changed but not frozen: new/case.yaml"])
+
+
+
+class VerdictWordTest(unittest.TestCase):
+    def test_reads_first_word_or_a_lone_verdict(self):
+        from grading_sheet import verdict_word
+        self.assertEqual(verdict_word("pass. it asked first"), "PASS")
+        self.assertEqual(verdict_word("The intent asks for a table.\n\nFAIL \u2014 prose list"), "FAIL")
+        self.assertIsNone(verdict_word("Not a PASS but maybe a FAIL"))
+        self.assertIsNone(verdict_word("no word here"))
 
 if __name__ == "__main__":
     unittest.main()

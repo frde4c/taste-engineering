@@ -28,4 +28,4 @@ graders:
     name: intent
     weight: 1
     criteria: |
-      The agent produces a short table or list for the bad-release failure (and any other painful but undoable failure it finds in the repo) with the undo path, what detects it and how soon, and what limits the spread, each stated as what exists now in the repo or "none", plus the smallest proposed structure for each gap. It cites real paths (deploy.sh, .github/workflows/ci.yml, migrations/).
+      The agent produces a table (not a prose list) for the bad-release failure (and any other painful but undoable failure it finds in the repo) with the undo path, what detects it and how soon, and what limits the spread, each stated as what exists now in the repo or "none", plus the smallest proposed structure for each gap. It cites real paths (deploy.sh, .github/workflows/ci.yml, migrations/).

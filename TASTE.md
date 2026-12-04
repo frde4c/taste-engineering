@@ -27,4 +27,4 @@
 | 5 | What must I check with you first? | 누가 시작했는가. 사람이 시킨 일은 끝까지, 에이전트가 스스로 시작한 일 중 되돌리기 어려운 것만 확인 | 2026-12-04 |
 | 6 | Same mistake again: what changes? | 대부분은 사람 사이에서 의도가 덜 넘어온 문제였다 | 2026-12-04 |
 | 7 | How many repeats before a record becomes a rule? | 룰을 만들면 정답이 생긴다. 결정은 취향과 책임이라 정답이 존재하지 않는다 | 2026-12-04 |
-| 8 | When do route instructions get deleted? | 지우기 실험은 가치가 있다. 다만 "강한 모델"의 정의부터 필요하다 | 2026-12-04 |
+| 8 | When do route instructions get deleted? | 지우기 실험은 가치가 있다. 다만 "강한 모델"의 정의부터 필요하다. 적용 모델은 항상 프론티어 모델 기준. 채점도 프론티어 최상위 모델로 | 2026-12-04 |

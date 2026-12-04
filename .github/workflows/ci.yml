@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # check_frozen.py reads frozen bytes at the commit that froze them
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -14,6 +16,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Every skill instruction is labelled fence / goal / route
         run: python plugins/taste-engineering/skills/erase-test/scripts/check_labels.py plugins/taste-engineering/skills/*/SKILL.md
+      - name: Frozen eval sets are unchanged
+        run: python scripts/check_frozen.py
       - name: README translations match README.md
         run: python scripts/check_i18n.py
       - name: No secrets or private addresses

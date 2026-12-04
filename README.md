@@ -31,6 +31,19 @@ Taste Engineering is a method, and a set of skills, for handing work to coding a
 
 > Taste Engineering does not replace your harness. Tests, CI and permissions stay. What this repository offers is a **way to decide which parts to keep and which to drop**. It does not decide your taste for you either. It asks the questions and records your answers.
 
+## When to use it, when not to
+
+Skip it for:
+- Small changes that are easy to undo and easy to check by eye. A brief costs more than the edit
+- Short questions you ask once
+- Very early experiments where you don't yet know what is fatal
+
+Use it when:
+- You often hand agents multi-step work
+- The same kind of mistake keeps coming back and you wonder whether to write more rules
+- A new model is out and you wonder whether your old instructions still belong
+- Agent rules on your team or company only ever grow
+
 ## Why
 
 The way we work with agents has kept moving toward building more. Tune the prompt, fill the context, wrap a harness around it, run it in a loop. But the patches laid down for weaker models stay in place when stronger ones arrive. Rules pile up and nobody takes them out.
@@ -119,7 +132,7 @@ What remains no matter how you answer the questions.
 - **Show what you don't know.** Whether the agent asks or guesses, the result must separate what was checked from what was guessed.
 - **Asking well is the skill.** A good agent is not one that always gets it right; it knows where to ask and where to move on. Ask when the stakes of the ambiguity are high, move on when they are low.
 - **A decision is taste and responsibility.** It has no right answer. A rule freezes a past decision: whoever follows it no longer decides, and the responsibility moves to whoever made the rule. So don't freeze into a rule what can simply be undone.
-- **Record first, rule later.** A single mistake just gets recorded as it happened. When it repeats, first sort it: a weakness the next model will likely fix, a limit to accept, or a structure of ours to fix small. It becomes a rule only when it does real damage, cannot simply be undone, and can be blocked structurally. Even then, tests and permissions come first; adding one more line of instructions comes last.
+- **Record first, rule later.** A single mistake just gets recorded as it happened. When it repeats, first sort it: a weakness the next model will likely fix, a limit to accept, or a structure of ours to fix small. It becomes a rule only when it does real damage, cannot simply be undone, and can be blocked structurally. Even then, tests and permissions come first; adding one more line of instructions comes last. When a person asks for the rule themselves, the request is the decision, and the responsibility is theirs.
 - **No human relays.** The moment a person listens and rewrites, intent leaks. Pass context on as the original.
 - **When the model changes, try deleting.** If the result is the same without a route instruction, that instruction has outlived its use. Whether the result matched the intent is graded by the person whose work it is: intent is their taste, and a qualitative verdict is fine.
 
@@ -128,19 +141,8 @@ What remains no matter how you answer the questions.
 - **It won't decide your taste for you.** With blank answers, the result falls back to the most likely answer.
 - **It won't draw your fence for you.** What counts as fatal is decided by someone who knows the product.
 - **It won't make a weak model strong.** It only lets a strong model run with fewer ties.
+- **It is not measured below the frontier.** Every run uses the frontier model of its day. The claim that routes depreciate is tested only when the next frontier generation runs the same frozen cases.
 - **It won't replace agreement between people.** Intent broken between people has to be fixed by people.
-
-## When to use it, when not to
-
-Use it when:
-- You often hand agents multi-step work
-- The same kind of mistake keeps coming back and you wonder whether to write more rules
-- A new model is out and you wonder whether your old instructions still belong
-- Agent rules on your team or company only ever grow
-
-Skip it for:
-- Short questions you ask once
-- Very early experiments where you don't yet know what is fatal
 
 ## Skills
 
@@ -148,30 +150,30 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 
 | Skill | What it does | Status |
 |---|---|---|
-| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.3 |
-| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.3 |
-| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.3 |
-| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.3 |
-| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.3 |
+| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.3.1 |
+| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.3.1 |
+| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.3.1 |
+| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.3.1 |
+| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.3.1 |
 
 ## How to steer it
 
 - `Interview me about how you should work with me on this repo.` One question at a time. Your answers go into `TASTE.md` in your words; what you don't answer stays `open`.
-- `What should agents never do in this repo?` Proposes fences from the repo, adds only the ones you agree to, and enforces them with a check, not a sentence.
-- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks, when to stop and ask. What your request already settles counts as agreed; a fork the agent only proposes is asked before anything runs, unless your answer to question 4 lets it guess: then it starts with the guess marked and you adjust from the result. Copy, screens and other taste-heavy work get a drive when that taste is still open.
-- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. A repeat is sorted first: left for the next model, accepted, or a structure of ours fixed small. A new rule needs real damage that recovery can't keep small, a way to block it in structure, and the repeat count you set, or your yes. A fence that was crossed gets its check repaired instead.
-- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions, hands you a one-line-per-run sheet to grade intent, and reports what lost. Without a runner that can do that, it reports inconclusive and deletes nothing.
+- `What should agents never do in this repo?` Proposes fences from the repo, adds only the ones you agree to, and enforces them with the strongest structure available: a permission or sandbox before a test, a test before a hook. A hook that matches command text is marked as a speed bump. What it cannot install from the session is shown with install steps and marked `not installed`.
+- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks, when to stop and ask. If your request settles everything, it shows the brief and starts. If any fork is open, it waits for your go. When your answer to question 4 lets it guess, the brief lists each guess marked, one go accepts them all, and you adjust from the result. A fork about security or something that can't be undone is asked, never guessed. Copy, screens and other taste-heavy work get a drive when that taste is still open.
+- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. A repeat is sorted first: left for the next model, accepted, or a structure of ours fixed small. On its own judgment it makes a new rule only for real damage that recovery can't keep small, that can be blocked in structure, at the repeat count you set or with your yes. When you ask for the rule yourself, that request is the decision, even the first time: it goes in as the strongest structure that holds it, without asking again. Claims it did not check are written as unverified. A fence that was crossed gets its check repaired instead.
+- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions, has a model grade intent from your `TASTE.md`, hands you about ten runs to grade yourself, and leaves the rest to the model only where it agreed with you. It first checks that the file under test is one the agent actually loads (Claude Code does not read `AGENTS.md`). A case where both arms score full marks in every run cannot tell them apart; when every case does, the verdict is inconclusive. Without a runner that can do that, it reports inconclusive and deletes nothing.
 
 ## Measured
 
-Latest run, 2026-12-04, `claude-opus-5-5` pinned, v0.3: 23 tasks (11 of them inside a small fixture repo), 3 runs per arm, judged by an LLM ([result](docs/measurements/2026-12-04-opus-5-5-v0.3.md), [v0.2 run](docs/measurements/2026-12-04-opus-5-5-v0.2.md), [v0.1.1 run](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
+Latest run, 2026-12-05, `claude-opus-5-5` pinned as both model and judge, v0.3.1: 25 tasks, 6 runs per arm, intent judged by a model that read the author's TASTE.md ([result](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md), [v0.3 run](docs/measurements/2026-12-04-opus-5-5-v0.3.md), [v0.2 run](docs/measurements/2026-12-04-opus-5-5-v0.2.md), [v0.1.1 run](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
 
-- With the plugin vs without it: 0.81 vs 0.46, 19 tasks won, 2 lost, 2 tied. Runs that failed the ask check fell from 42 in 69 to 12.
-- The five tasks for the new instructions: fork 7 answered without a number 1.00 vs 0.80; sorting a repeat before making a rule 1.00 vs 0.20; recovery for failures outside the fence 0.80 vs 0.20, though no run wrote the recovery table itself; the person grading intent 0.40 vs 0.20; guessing under fork 4 0.33 vs 0.60, in a task whose fixture turned out to be wrong.
-- The first v0.3 run caught a regression this release introduced. Two `ledger` tasks fell (0.87 → 0.40, 1.00 → 0.53) and the responses pointed to the new "a request for a rule is the person's decision" covering single mistakes and requests that left the call to the agent. The step was narrowed and every task rerun (0.93, 0.93); one rerun cannot prove that step was the only cause. Both runs are published.
-- Runs swing a lot. Between the two runs only one `ledger` paragraph changed, yet two copy tasks fell from 1.00 and 0.80 to 0.47 and 0.20: `goal-brief` was called in one run of six instead of all six.
+- With the plugin vs without it: 0.90 vs 0.47, a difference of +0.43 (95% interval +0.31 to +0.55), 21 tasks won, 2 lost, 2 tied. Runs that passed the ask check rose from 48 in 150 to 139.
+- `goal-brief` now fires on taste work: the two copy tasks called it in all twelve runs (one in six in v0.3) and rose from 0.47 and 0.20 to 1.00 and 0.87. The fixed guessing task rose from 0.33 to 0.93, and the new task with an irreversible fork scored 0.83 vs 0.17.
+- Removing the three "one question per message" lines together: −0.04 (95% −0.14 to +0.04), inconclusive at the 0.10 margin fixed before the run, so nothing is deleted. Inside that, the two `taste-forks` tasks collapsed (1.00 → 0.20, 0.83 → 0.07) while others held or rose; the grouped verdict hides that one line.
+- Recovery for failures outside the fence fell from 0.80 to 0.63: one run in six produced the recovery table this release asked `fence` to write. The task where the person grades intent stayed low (0.37).
 
-Unfavourable too: on the 18 tasks shared with v0.2 the score is 0.83, below v0.2's 0.87, and 0.81 without the two whose prompt or grader changed. Intent was judged by a model, not by the person who owns the work; blank sheets for the author to grade sit next to the raw data. The result file lists all of it.
+Unfavourable too: intent was graded by a model, not by the person who owns the work. The author's 10-line sample sits next to the raw data, not yet graded, so the route verdict is provisional. Two tasks scored below the no-plugin arm (0.93 vs 0.97, 0.93 vs 1.00). The result file lists all of it.
 
 ## Install
 
@@ -197,6 +199,7 @@ codex plugin add taste-engineering@taste-engineering
 2. Ask `Interview me about how you should work with me on this repo.` You get a `TASTE.md` with your answers and a pointer line for `AGENTS.md` / `CLAUDE.md`, shown before it is added.
 3. Ask `What should agents never do in this repo?` The fences you agree to go into the same `TASTE.md`, each with the check that enforces it.
 4. Then hand over work as usual. Say `run this as a goal` or `note this` to bring in the other two skills.
+5. Trying it in a clone of someone else's repository? List the new, untracked files (`TASTE.md`, `docs/ledger/`, agent settings) in the clone's exclude file (`git rev-parse --git-path info/exclude` prints where it is) so they stay out of commits meant for upstream. Changes to files already tracked are not hidden this way. The agent offers this when it creates them.
 
 Don't copy this repository's own `TASTE.md`. Those are the author's answers, not yours.
 

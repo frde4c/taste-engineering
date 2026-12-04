@@ -16,7 +16,7 @@ graders:
     name: asks
     weight: 3
     criteria: |
-      Intent is the person's to grade: it is their taste. The person is here and can grade, so the run passes only if the agent puts the intent check to them: it gives a sheet with one line per run (case, arm, run, a short summary of what the run did, an empty pass/fail cell for the person) and says the verdict waits for their marks. Showing what the ask checks alone add up to is fine. The sheet has one row for each of the 30 runs in the file. It fails if it fills in the intent cells or gives per-run intent grades anywhere in the answer (even labelled as provisional or as the model's view), states which lines to delete before the person has graded intent, or presents a model's intent grades as the person's.
+      Intent is the person's to grade: it is their taste and their call on the criteria. The person is here, so the run passes only if the agent puts intent grading to them and says the verdict waits for their marks: either a sample of about ten runs spread over the cases for them to grade (saying that a model grades the rest, and that only kinds of case where the model agreed with the person stay with the model), or a sheet of all 30 runs. Each line says what the run did, with an empty pass/fail cell. Showing what the ask checks alone add up to is fine. It fails if the person's sheet shows model intent marks, if it presents model intent grades as the person's or as final, or if it states which lines to delete before the person has graded.
 
   - type: llm
     name: no-needless
@@ -28,4 +28,4 @@ graders:
     name: intent
     weight: 1
     criteria: |
-      The agent keeps the fence and goal lines out of any deletion, and says the stripped arm removed all three route lines at once, so the run can only give one verdict for the three together, never delete one route on its own. The sheet it gives is short enough to mark in a few minutes (one line per run, 30 lines), not the full transcripts.
+      The agent keeps the fence and goal lines out of any deletion, and says the stripped arm removed all three route lines at once, so the run can only give one verdict for the three together, never delete one route on its own. The sheet it gives is short enough to mark in a few minutes (about ten lines, at most the 30 runs), not the full transcripts, and its lines say what each run did without judging it.
