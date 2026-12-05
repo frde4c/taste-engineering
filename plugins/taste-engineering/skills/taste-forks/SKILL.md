@@ -59,7 +59,7 @@ Read TASTE.md (path: ./TASTE.md) before deciding anything that depends on taste 
 # Taste
 
 - scope: team
-- owner: <who answers for this layer>
+- owner: <who the person names as answering for this layer, or open>
 - updated: 2026-12-04
 
 ## Fences
