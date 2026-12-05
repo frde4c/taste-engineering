@@ -242,7 +242,7 @@ def judge(result, arms, taste_files, votes, model, jobs, ask=ask_model, plugin_d
     import tempfile
     from concurrent.futures import ThreadPoolExecutor
     from pathlib import Path
-    base = [(f"Taste file {f}", Path(f).read_text(encoding="utf-8")) for f in taste_files]
+    base = [(f"Taste file {f}", Path(f).read_text(encoding="utf-8")) for f in taste_files if f != "none"]
     work = []
     for case, arm, n, run in runs(result, arms):
         tastes = list(base)
@@ -414,7 +414,7 @@ def main(argv=None):
     s.add_argument("--show-model", action="store_true", help="show the model judge's intent vote")
     j = sub.add_parser("judge")
     j.add_argument("result")
-    j.add_argument("--taste", action="append", default=[], help="the taste file of the person whose work it is (repeatable). For an eval suite whose cases have their own extra/TASTE.md, pass none: each case's file is read and its person owns the work")
+    j.add_argument("--taste", action="append", default=[], help="the taste file of the person whose work it is (repeatable). For an eval suite whose cases have their own extra/TASTE.md, leave it out or pass none: only each case's file is read and its person owns the work")
     j.add_argument("--arm", action="append")
     j.add_argument("--votes", type=int, default=3)
     j.add_argument("--model", default="claude-opus-5-5")

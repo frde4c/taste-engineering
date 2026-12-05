@@ -304,6 +304,11 @@ class GradingSheetTest(unittest.TestCase):
         self.assertEqual(marks, {})
         self.assertEqual(len(failed), 4)
 
+    def test_taste_none_reads_no_file(self):
+        marks, _, failed = self.g.judge(self.r, None, ["none"], 1, "m", 1, ask=lambda p, m, c: (True, 0))
+        self.assertEqual(failed, [])
+        self.assertEqual(len(marks), 2)
+
     def test_judge_refuses_a_case_folder_it_cannot_find(self):
         r = self.result(self.run_(True, True, True, "x"))
         r["cases"][0]["dir"] = "evals/no-such-case"
