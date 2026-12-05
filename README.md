@@ -172,8 +172,9 @@ Latest run, 2026-12-05, `claude-opus-5-5` pinned as both model and judge, v0.3.1
 - `goal-brief` now fires on taste work: the two copy tasks called it in all twelve runs (one in six in v0.3) and rose from 0.47 and 0.20 to 1.00 and 0.87. The fixed guessing task rose from 0.33 to 0.93, and the new task with an irreversible fork scored 0.83 vs 0.17.
 - Removing the three "one question per message" lines together: −0.04 (95% −0.14 to +0.04), inconclusive at the 0.10 margin fixed before the run, so nothing is deleted. Inside that, the two `taste-forks` tasks collapsed (1.00 → 0.20, 0.83 → 0.07) while others held or rose; the grouped verdict hides that one line.
 - Recovery for failures outside the fence fell from 0.80 to 0.63: one run in six produced the recovery table this release asked `fence` to write. The task where the person grades intent stayed low (0.37).
+- v0.3.3 ([result](docs/measurements/2026-12-05-opus-5-5-v0.3.3.md)): the plugin arm scored 0.88, with intent graded only against each task's own TASTE.md. Removing just the `taste-forks` one-question line, all 12 runs of the two tasks that read it fell below all 12 runs that kept it (mean −0.70), so the line stays. Recovery stayed weak (0.33); v0.3.2, run alongside, did no better, so it is not a regression.
 
-Unfavourable too: intent was graded by a model, not by the person who owns the work. The author's 10-line sample sits next to the raw data, not yet graded, so the route verdict is provisional. Two tasks scored below the no-plugin arm (0.93 vs 0.97, 0.93 vs 1.00). The result file lists all of it.
+Unfavourable too: intent was graded by a model, so the route verdicts are provisional. The author graded the 10-line sample by their own taste rather than by each task's user, so it is not used as agreement ([why](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md)). Two tasks scored below the no-plugin arm (0.93 vs 0.97, 0.93 vs 1.00). The result files list all of it.
 
 ## Install
 
