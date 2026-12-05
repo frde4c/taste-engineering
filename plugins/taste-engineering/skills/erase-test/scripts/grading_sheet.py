@@ -414,7 +414,7 @@ def main(argv=None):
     s.add_argument("--show-model", action="store_true", help="show the model judge's intent vote")
     j = sub.add_parser("judge")
     j.add_argument("result")
-    j.add_argument("--taste", action="append", default=[], help="the person's taste file (repeatable)")
+    j.add_argument("--taste", action="append", default=[], help="the taste file of the person whose work it is (repeatable). For an eval suite whose cases have their own extra/TASTE.md, pass none: each case's file is read and its person owns the work")
     j.add_argument("--arm", action="append")
     j.add_argument("--votes", type=int, default=3)
     j.add_argument("--model", default="claude-opus-5-5")
