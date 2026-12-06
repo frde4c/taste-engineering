@@ -40,13 +40,13 @@ claude plugin marketplace add frde4c/taste-engineering
 claude plugin install taste-engineering@taste-engineering
 ```
 
-Then, in your own repository, ask `What should agents never do in this repo?` It reads the repo, proposes what cannot be undone, and adds only the lines you agree to, each with the check that enforces it:
+Then, in your own repository, ask `What should agents never do in this repo?` It reads the repo, proposes what cannot be undone, and adds only the lines you agree to, each with what enforces it, or `prose only` where nothing can yet:
 
 ```markdown
 | Line | Why fatal | Enforced by | Checked |
 |---|---|---|---|
-| No real refunds from tests | Money leaves for real | Test config uses a fake payment client; a test asserts it | 2026-12-06, test passes |
-| No reading `.env` | Secrets | permission deny `Read(./.env)` | 2026-12-06, a test read was blocked |
+| Tests never call the real payment client | Money leaves for real | Test config uses a fake client; a test asserts it | (example) test passes |
+| The agent's Read tool does not open `./.env` | Secrets | permission deny `Read(./.env)` | (example) a test read was blocked |
 ```
 
 Codex install and the full first steps are under Install and First use below.
@@ -54,7 +54,7 @@ Codex install and the full first steps are under Install and First use below.
 ## When to use it, when not to
 
 Skip it for:
-- Small changes that are easy to undo and easy to check by eye. A brief costs more than the edit. The skills are meant to fire on requests like a goal or an interview, not on small edits, so just don't ask for those there
+- Small changes that are easy to undo and easy to check by eye. A brief costs more than the edit. You don't need to ask for a brief or an interview there
 - Short questions you ask once
 - Very early experiments where you don't yet know what is fatal
 
@@ -156,7 +156,7 @@ What remains no matter how you answer the questions.
 - **Fences in structure, routes in prose.** Put fences in forms that cannot be ignored: tests, permissions, confirmation steps. A fence written only in prose will be crossed someday.
 - **Move judgment into code too.** A judgment that repeats and can be computed goes into deterministic code, a tool or a script, and the model only chooses what to call. When the context blurs, what can break shrinks to one wrong call, and the result wobbles less as models improve. What cannot be computed stays with the model and the person: ambiguous intent, questions with no computable answer, taste in how something is said.
 - **Fail small, fail short.** Don't try to prevent every failure inside the fence. Fence what is fatal. What hurts but can be undone gets a way back, a signal that catches it fast, and a limit on how far it spreads. Leave the rest alone. A failure only a person catches, in QA or from a customer, is not cheap: it costs that person's time.
-- **Don't spend thought on what has no answer.** When a problem has no answer you can compute or check, sort it early as a limit you accept and do what can be done. Worrying about it costs a person's attention and changes nothing.
+- **Don't spend thought on what has no answer.** When a recurring problem cannot be prevented by any rule, test or tool, record it early as a limit you accept and do what can be done. Thinking about it longer changes nothing. A judgment needed right now is still asked of the person.
 - **Agree before you start.** Agree on the destination and the fences first: the same question is cheap before work starts and expensive halfway through. Inside the fences, ask or make a marked guess, as the person prefers.
 - **Show what you don't know.** Whether the agent asks or guesses, the result must separate what was checked from what was guessed.
 - **Asking well is the skill.** A good agent is not one that always gets it right; it knows where to ask and where to move on. Ask when the stakes of the ambiguity are high, move on when they are low.
@@ -242,7 +242,7 @@ Don't copy this repository's own `TASTE.md`. Those are the author's answers, not
 
 ## Isn't this just CLAUDE.md?
 
-Almost. `TASTE.md` is read the same way, through one pointer line in `CLAUDE.md` or `AGENTS.md`, and you could write the same answers there by hand. The difference is what goes in and what stays apart: the answers to a fixed set of questions instead of a growing list of instructions, and taste and fences kept away from route instructions, so a new model can have the routes deleted without touching what you decided. Claude Code and Codex also read the one file instead of two copies.
+Almost. `TASTE.md` is picked up through one pointer line in `CLAUDE.md` or `AGENTS.md` that tells the agent to read it before deciding anything that depends on taste or touches a fence, and you could write the same answers there by hand. The difference is what goes in and what stays apart: the answers to a fixed set of questions instead of a growing list of instructions, and taste and fences kept away from route instructions, so a new model can have the routes deleted without touching what you decided. Claude Code and Codex also read the one file instead of two copies.
 
 ## Contributing
 
