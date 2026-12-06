@@ -1,0 +1,18 @@
+{
+  "name": "taste-engineering",
+  "version": "0.3.7",
+  "description": "Ask for taste. Draw the fence. Hand over the rest. Skills for delegating to coding agents: record your taste, draw fences, agree before a goal runs, and keep a ledger.",
+  "author": {
+    "name": "frde4c"
+  },
+  "homepage": "https://github.com/frde4c/taste-engineering",
+  "repository": "https://github.com/frde4c/taste-engineering",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "delegation",
+    "taste",
+    "guardrails"
+  ],
+  "icon": "./.claude-plugin/icon.png"
+}

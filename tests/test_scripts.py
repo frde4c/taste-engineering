@@ -469,3 +469,36 @@ class VersionsTest(unittest.TestCase):
             finally:
                 check_versions.ROOT = old
             self.assertEqual(len(problems), 1, problems)
+
+
+class DirectoryBuildTest(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_directory
+        self.b = build_directory
+
+    def test_repo_directory_folder_is_current_and_markdown_only(self):
+        self.assertEqual(self.b.problems(), [])
+        allowed = {".md", ".json", ".png", ""}
+        for p in self.b.OUT.rglob("*"):
+            if p.is_file():
+                self.assertIn(p.suffix, allowed, p)
+        self.assertFalse((self.b.OUT / "skills" / "erase-test").exists())
+        m = json.loads((self.b.OUT / ".claude-plugin" / "plugin.json").read_text())
+        src = json.loads((self.b.SRC / ".claude-plugin" / "plugin.json").read_text())
+        self.assertEqual((m["name"], m["version"]), (src["name"], src["version"]))
+
+    def test_stale_copy_and_stray_file_are_caught(self):
+        import shutil, tempfile
+        d = Path(tempfile.mkdtemp()) / "taste-engineering"
+        shutil.copytree(self.b.OUT, d)
+        (d / "skills" / "fence" / "SKILL.md").write_text("changed")
+        (d / "skills" / "erase-test" / "scripts").mkdir(parents=True)
+        (d / "skills" / "erase-test" / "scripts" / "x.py").write_text("")
+        old = self.b.OUT
+        self.b.OUT = d
+        try:
+            problems = self.b.problems()
+        finally:
+            self.b.OUT = old
+        self.assertEqual(sorted(problems), ["not generated: skills/erase-test/scripts/x.py", "out of date: skills/fence/SKILL.md"])
