@@ -1,6 +1,6 @@
 {
   "name": "taste-engineering",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Ask for taste. Draw the fence. Hand over the rest. Skills for delegating to coding agents: record your taste, draw fences, agree before a goal runs, keep a ledger, and test which instructions a new model no longer needs.",
   "author": {
     "name": "frde4c"
