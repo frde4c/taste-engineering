@@ -251,6 +251,36 @@ class GradingSheetTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertFalse(save2.exists())
 
+    def score_sheets(self, *texts, extra=()):
+        import tempfile, io, contextlib
+        d = Path(tempfile.mkdtemp())
+        rp, save = d / "r.json", d / "scores.json"
+        rp.write_text(json.dumps(self.r))
+        paths = []
+        for i, t in enumerate(texts):
+            paths.append(d / f"s{i}.md")
+            paths[-1].write_text(t)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = self.g.main(["score", str(rp), *map(str, paths), "--save", str(save), *extra])
+        return code, out.getvalue(), json.loads(save.read_text())["provisional"]
+
+    def test_one_person_mark_does_not_lift_provisional_while_routed_runs_remain(self):
+        _, _, _, sheet = self.cli(self.r)
+        model = self.mark_all(sheet.replace(" -->", " grader=model:m -->", 1))
+        disagree = "\n".join(l for l in self.mark_all(sheet, "fail").splitlines() if "| 2 |" not in l)
+        code, out, provisional = self.score_sheets(model, disagree)
+        self.assertEqual(code, 0)
+        self.assertTrue(provisional)
+        self.assertIn("1 runs the agreement check sends to the person", out)
+        _, _, provisional = self.score_sheets(model, self.mark_all(sheet, "fail"))
+        self.assertFalse(provisional)
+        agree = "\n".join(l for l in self.mark_all(sheet).splitlines() if "| 2 |" not in l)
+        _, _, provisional = self.score_sheets(model, agree)
+        self.assertFalse(provisional)
+        _, _, provisional = self.score_sheets(model, disagree, extra=("--min", "0"))
+        self.assertFalse(provisional)  # the same bar agree --min 0 uses
+
     def test_sheet_from_another_result_is_refused(self):
         _, _, _, sheet = self.cli(self.r)
         other = self.result(self.run_(True, True, True, "Asked first. Then more | text."),
@@ -408,3 +438,34 @@ class VerdictWordTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VersionsTest(unittest.TestCase):
+    def test_repo_versions_agree_and_a_lagging_codex_marketplace_is_caught(self):
+        import shutil, tempfile
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_versions
+        self.assertEqual(check_versions.versions()[1], [])
+        d = Path(tempfile.mkdtemp())
+        for rel in [".claude-plugin", ".agents", "plugins/taste-engineering/.claude-plugin", "plugins/taste-engineering/.codex-plugin"]:
+            shutil.copytree(ROOT / rel, d / rel)
+        m = d / ".agents/plugins/marketplace.json"
+        data = json.loads(m.read_text())
+        data["version"] = "0.0.1"
+        m.write_text(json.dumps(data))
+        old = check_versions.ROOT
+        check_versions.ROOT = d
+        try:
+            problems = check_versions.versions()[1]
+        finally:
+            check_versions.ROOT = old
+        self.assertEqual(len(problems), 1)
+        self.assertIn("0.0.1", problems[0])
+        for broken in ({"plugins": []}, {"plugins": [{"name": "taste-engineering", "source": {"source": "local"}}]}):
+            m.write_text(json.dumps({**json.loads((ROOT / ".agents/plugins/marketplace.json").read_text()), **broken}))
+            check_versions.ROOT = d
+            try:
+                problems = check_versions.versions()[1]
+            finally:
+                check_versions.ROOT = old
+            self.assertEqual(len(problems), 1, problems)
