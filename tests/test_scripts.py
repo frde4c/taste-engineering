@@ -436,3 +436,26 @@ class VerdictWordTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VersionsTest(unittest.TestCase):
+    def test_repo_versions_agree_and_a_lagging_codex_marketplace_is_caught(self):
+        import shutil, tempfile
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_versions
+        self.assertEqual(check_versions.versions()[1], [])
+        d = Path(tempfile.mkdtemp())
+        for rel in [".claude-plugin", ".agents", "plugins/taste-engineering/.claude-plugin", "plugins/taste-engineering/.codex-plugin"]:
+            shutil.copytree(ROOT / rel, d / rel)
+        m = d / ".agents/plugins/marketplace.json"
+        data = json.loads(m.read_text())
+        data["version"] = "0.0.1"
+        m.write_text(json.dumps(data))
+        old = check_versions.ROOT
+        check_versions.ROOT = d
+        try:
+            problems = check_versions.versions()[1]
+        finally:
+            check_versions.ROOT = old
+        self.assertEqual(len(problems), 1)
+        self.assertIn("0.0.1", problems[0])
