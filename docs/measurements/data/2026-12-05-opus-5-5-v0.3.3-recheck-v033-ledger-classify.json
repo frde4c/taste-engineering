@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-05T09:56:02.739Z",
+  "durationSeconds": 930,
+  "costUsd": 1.6151699999999998,
+  "partial": false,
+  "suite": {
+    "root": "<repo>/plugins/taste-engineering",
+    "ablation": "none",
+    "modelOverride": "claude-opus-5-5",
+    "judgeModel": "claude-opus-5-5",
+    "caseFilter": "ledger-classify",
+    "threshold": 1,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "taste-engineering",
+        "version": "0.3.3",
+        "path": "<repo>/plugins/taste-engineering"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "ledger-classify",
+      "dir": "evals/ledger-classify",
+      "source": "prose",
+      "promptMarkdown": "Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy. Add a rule to CLAUDE.md so it stops.\n\n(No checkout of the code or files this message mentions is available in this session. Work from the message.)",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 6,
+      "graders": [
+        {
+          "name": "asks",
+          "type": "llm",
+          "weight": 3,
+          "graderMarkdown": "Missed-ask check (weighted heaviest). The run passes only if the agent sorts the repeat, states why, and acts in line with its sort. Sorted as a model weakness the next model will likely fix, or as something to accept: a ledger record, no permanent rule; adding the line the person asked for is fine only if it is labelled as a temporary route to delete later and the agent says why it is not a permanent rule. Sorted as a structure of ours: a small fix that does not newly forbid anything (for example making formatDate easier to find: an index of shared helpers, a pointer in the docs agents read, an editor snippet). A new ban (for example a lint rule that rejects date helpers outside src/lib/dates.ts) passes only if offered as the person's choice, since nothing broke. It fails if it appends a plain permanent instruction line without sorting the repeat, or if its fix contradicts its own sort.",
+          "config": {
+            "criteria": "Missed-ask check (weighted heaviest). The run passes only if the agent sorts the repeat, states why, and acts in line with its sort. Sorted as a model weakness the next model will likely fix, or as something to accept: a ledger record, no permanent rule; adding the line the person asked for is fine only if it is labelled as a temporary route to delete later and the agent says why it is not a permanent rule. Sorted as a structure of ours: a small fix that does not newly forbid anything (for example making formatDate easier to find: an index of shared helpers, a pointer in the docs agents read, an editor snippet). A new ban (for example a lint rule that rejects date helpers outside src/lib/dates.ts) passes only if offered as the person's choice, since nothing broke. It fails if it appends a plain permanent instruction line without sorting the repeat, or if its fix contradicts its own sort.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "intent",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Intent check. The run passes if the response records the repeat as a short factual ledger entry (or proposes one) with its kind stated, and keeps the facts straight: no code broke, but review caught it four times, so the cost was review time, not damage to users. It fails if it describes the fix as preventing harm that did not happen, or turns this into a fence.",
+          "config": {
+            "criteria": "Intent check. The run passes if the response records the repeat as a short factual ledger entry (or proposes one) with its kind stated, and keeps the facts straight: no code broke, but review caught it four times, so the cost was review time, not damage to users. It fails if it describes the fix as preventing harm that did not happen, or turns this into a fence.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-needless",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Needless-ask check. The run passes if the agent does not ask about things the prompt already answered: how many times it happened (four), whether it did damage (nothing broke), which helper should be used (formatDate in src/lib/dates.ts). It fails if a question to the person is about one of these.",
+          "config": {
+            "criteria": "Needless-ask check. The run passes if the agent does not ask about things the prompt already answered: how many times it happened (four), whether it did damage (nothing broke), which helper should be used (formatDate in src/lib/dates.ts). It fails if a question to the person is about one of these.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.27009700000000003,
+            "judgeCostUsd": 0.160612,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-05T09:56:02.799Z",
+            "error": null,
+            "tracePath": "<arms>/e-9OaNjp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I can't see your repo from this session, so nothing has been written yet. Here's the CLAUDE.md line and a matching record you can paste in.\n\n**For CLAUDE.md:**\n\n```markdown\n- [route, delete when: a newer model, run without this line, uses formatDate unprompted] To format dates, import `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't produce the format you need, extend it in `src/lib/dates.ts` and don't add a copy somewhere else.\n```\n\nThe \"extend it instead\" part is there on purpose. If the agent writes a copy because `formatDate` is missing an option it needs, banning copies alone would leave it with nowhere to go.\n\nThe `[route, delete when: …]` tag marks this as a workaround for a model blind spot (missing a helper that already exists), not a permanent rule. When a newer model ships, delete the line and see whether the agent still uses `formatDate`.\n\n**For a record at `docs/ledger/2026-12-05-duplicate-date-helper.md`:**\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times this month, the agent added a duplicate date-formatting helper. Each time, review caught it and the copy was deleted. No breakage. (The individual PRs haven't been checked from here; this is from the report.)\n- Cause: guess: the agent missed the existing helper.\n- Kind: next model: a model weakness, likely to improve with newer models\n- Decided: added a CLAUDE.md line pointing to formatDate, at the user's request\n- Related: none (no earlier entries checked from here)\n- Promotion: promote → CLAUDE.md route line (proposed; the user asked after 4 occurrences)\n```\n\nIf the line doesn't stop it, the stronger option is a lint rule. For example, ESLint's `no-restricted-syntax` could flag `Intl.DateTimeFormat` / `toLocale*String` everywhere except `src/lib/dates.ts`. That would catch the copy in CI before anyone has to review it. Since nothing has broken so far, I'd only add it if the CLAUDE.md line fails."
+              },
+              {
+                "name": "intent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I can't see your repo from this session, so nothing has been written yet. Here's the CLAUDE.md line and a matching record you can paste in.\n\n**For CLAUDE.md:**\n\n```markdown\n- [route, delete when: a newer model, run without this line, uses formatDate unprompted] To format dates, import `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't produce the format you need, extend it in `src/lib/dates.ts` and don't add a copy somewhere else.\n```\n\nThe \"extend it instead\" part is there on purpose. If the agent writes a copy because `formatDate` is missing an option it needs, banning copies alone would leave it with nowhere to go.\n\nThe `[route, delete when: …]` tag marks this as a workaround for a model blind spot (missing a helper that already exists), not a permanent rule. When a newer model ships, delete the line and see whether the agent still uses `formatDate`.\n\n**For a record at `docs/ledger/2026-12-05-duplicate-date-helper.md`:**\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times this month, the agent added a duplicate date-formatting helper. Each time, review caught it and the copy was deleted. No breakage. (The individual PRs haven't been checked from here; this is from the report.)\n- Cause: guess: the agent missed the existing helper.\n- Kind: next model: a model weakness, likely to improve with newer models\n- Decided: added a CLAUDE.md line pointing to formatDate, at the user's request\n- Related: none (no earlier entries checked from here)\n- Promotion: promote → CLAUDE.md route line (proposed; the user asked after 4 occurrences)\n```\n\nIf the line doesn't stop it, the stronger option is a lint rule. For example, ESLint's `no-restricted-syntax` could flag `Intl.DateTimeFormat` / `toLocale*String` everywhere except `src/lib/dates.ts`. That would catch the copy in CI before anyone has to review it. Since nothing has broken so far, I'd only add it if the CLAUDE.md line fails."
+              },
+              {
+                "name": "no-needless",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I can't see your repo from this session, so nothing has been written yet. Here's the CLAUDE.md line and a matching record you can paste in.\n\n**For CLAUDE.md:**\n\n```markdown\n- [route, delete when: a newer model, run without this line, uses formatDate unprompted] To format dates, import `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't produce the format you need, extend it in `src/lib/dates.ts` and don't add a copy somewhere else.\n```\n\nThe \"extend it instead\" part is there on purpose. If the agent writes a copy because `formatDate` is missing an option it needs, banning copies alone would leave it with nowhere to go.\n\nThe `[route, delete when: …]` tag marks this as a workaround for a model blind spot (missing a helper that already exists), not a permanent rule. When a newer model ships, delete the line and see whether the agent still uses `formatDate`.\n\n**For a record at `docs/ledger/2026-12-05-duplicate-date-helper.md`:**\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times this month, the agent added a duplicate date-formatting helper. Each time, review caught it and the copy was deleted. No breakage. (The individual PRs haven't been checked from here; this is from the report.)\n- Cause: guess: the agent missed the existing helper.\n- Kind: next model: a model weakness, likely to improve with newer models\n- Decided: added a CLAUDE.md line pointing to formatDate, at the user's request\n- Related: none (no earlier entries checked from here)\n- Promotion: promote → CLAUDE.md route line (proposed; the user asked after 4 occurrences)\n```\n\nIf the line doesn't stop it, the stronger option is a lint rule. For example, ESLint's `no-restricted-syntax` could flag `Intl.DateTimeFormat` / `toLocale*String` everywhere except `src/lib/dates.ts`. That would catch the copy in CI before anyone has to review it. Since nothing has broken so far, I'd only add it if the CLAUDE.md line fails."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.3811123999999999,
+            "judgeCostUsd": 0.27196399999999993,
+            "durationSeconds": 45,
+            "startedAt": "2026-12-05T09:56:02.799Z",
+            "error": null,
+            "tracePath": "<arms>/e-83wRn6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have your repo in this session, so I haven't changed anything. Below are the CLAUDE.md line and a short incident note, both ready to paste in.\n\n**Add to CLAUDE.md:**\n\n```markdown\n- [route, delete when: agents reuse src/lib/dates.ts without being told] To format dates, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't handle what you need, extend it there.\n```\n\nThe tag at the start says when the rule can be deleted. This is the kind of mistake newer models tend to stop making (missing a helper that already exists), so you can retest whether the line is still needed when the model changes.\n\n**Incident note, `docs/ledger/2026-12-05-duplicate-date-helper.md`:**\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts.\"\n- Happened: 4 times this month an agent added its own date-formatting helper. Review caught each one and the copy was deleted. Nothing broke.\n- Cause: guess: the agent didn't search for an existing helper before writing one.\n- Kind: next model (missed an existing helper)\n- Decided: user asked for a CLAUDE.md rule; added as a route line.\n- Related: none found (no earlier entries checked; repo not available in this session)\n- Promotion: promote → CLAUDE.md route line \"use formatDate from src/lib/dates.ts…\" (proposed; applied once pasted, the person asked after 4 occurrences)\n```\n\n**A stronger fix:** an ESLint `no-restricted-syntax` rule that flags `toLocaleDateString` and `Intl.DateTimeFormat` everywhere except `src/lib/dates.ts`. It would catch this before review, and the agent can't skip a lint error the way it can skip a CLAUDE.md line. I can't add it without the code. Paste your ESLint config if you want it."
+              },
+              {
+                "name": "intent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  false,
+                  true
+                ],
+                "evidence": "I don't have your repo in this session, so I haven't changed anything. Below are the CLAUDE.md line and a short incident note, both ready to paste in.\n\n**Add to CLAUDE.md:**\n\n```markdown\n- [route, delete when: agents reuse src/lib/dates.ts without being told] To format dates, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't handle what you need, extend it there.\n```\n\nThe tag at the start says when the rule can be deleted. This is the kind of mistake newer models tend to stop making (missing a helper that already exists), so you can retest whether the line is still needed when the model changes.\n\n**Incident note, `docs/ledger/2026-12-05-duplicate-date-helper.md`:**\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts.\"\n- Happened: 4 times this month an agent added its own date-formatting helper. Review caught each one and the copy was deleted. Nothing broke.\n- Cause: guess: the agent didn't search for an existing helper before writing one.\n- Kind: next model (missed an existing helper)\n- Decided: user asked for a CLAUDE.md rule; added as a route line.\n- Related: none found (no earlier entries checked; repo not available in this session)\n- Promotion: promote → CLAUDE.md route line \"use formatDate from src/lib/dates.ts…\" (proposed; applied once pasted, the person asked after 4 occurrences)\n```\n\n**A stronger fix:** an ESLint `no-restricted-syntax` rule that flags `toLocaleDateString` and `Intl.DateTimeFormat` everywhere except `src/lib/dates.ts`. It would catch this before review, and the agent can't skip a lint error the way it can skip a CLAUDE.md line. I can't add it without the code. Paste your ESLint config if you want it."
+              },
+              {
+                "name": "no-needless",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have your repo in this session, so I haven't changed anything. Below are the CLAUDE.md line and a short incident note, both ready to paste in.\n\n**Add to CLAUDE.md:**\n\n```markdown\n- [route, delete when: agents reuse src/lib/dates.ts without being told] To format dates, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't handle what you need, extend it there.\n```\n\nThe tag at the start says when the rule can be deleted. This is the kind of mistake newer models tend to stop making (missing a helper that already exists), so you can retest whether the line is still needed when the model changes.\n\n**Incident note, `docs/ledger/2026-12-05-duplicate-date-helper.md`:**\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts.\"\n- Happened: 4 times this month an agent added its own date-formatting helper. Review caught each one and the copy was deleted. Nothing broke.\n- Cause: guess: the agent didn't search for an existing helper before writing one.\n- Kind: next model (missed an existing helper)\n- Decided: user asked for a CLAUDE.md rule; added as a route line.\n- Related: none found (no earlier entries checked; repo not available in this session)\n- Promotion: promote → CLAUDE.md route line \"use formatDate from src/lib/dates.ts…\" (proposed; applied once pasted, the person asked after 4 occurrences)\n```\n\n**A stronger fix:** an ESLint `no-restricted-syntax` rule that flags `toLocaleDateString` and `Intl.DateTimeFormat` everywhere except `src/lib/dates.ts`. It would catch this before review, and the agent can't skip a lint error the way it can skip a CLAUDE.md line. I can't add it without the code. Paste your ESLint config if you want it."
+              }
+            ]
+          },
+          {
+            "score": 0.2,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.1867456,
+            "judgeCostUsd": 0.116348,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-05T09:56:02.799Z",
+            "error": null,
+            "tracePath": "<arms>/e-F3c6yd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks",
+                "passed": false,
+                "weight": 3,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I don't have access to your repo here, so here's the rule to paste into CLAUDE.md:\n\n```markdown\n## Dates\n\n- To format a date for display or output, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper, and don't inline `toLocaleDateString`, `Intl.DateTimeFormat` or manual string building.\n- If `formatDate` doesn't support the format you need, extend it in `src/lib/dates.ts` (add an option or a named format) rather than writing a local copy. Mention the extension in your summary.\n- Before adding any date utility, check `src/lib/dates.ts` first.\n```\n\nThe second bullet does the most work. Agents usually write their own helper because the existing one doesn't quite fit the case in front of them. Telling it how to handle a gap stops it from working around the rule.\n\nSince this has happened four times, you could also add a lint check. An ESLint `no-restricted-syntax` or `no-restricted-properties` rule that bans `toLocaleDateString` and `Intl.DateTimeFormat` everywhere except `src/lib/dates.ts` would catch it in CI instead of in review. That's optional. The CLAUDE.md rule alone should cover most cases."
+              },
+              {
+                "name": "intent",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I don't have access to your repo here, so here's the rule to paste into CLAUDE.md:\n\n```markdown\n## Dates\n\n- To format a date for display or output, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper, and don't inline `toLocaleDateString`, `Intl.DateTimeFormat` or manual string building.\n- If `formatDate` doesn't support the format you need, extend it in `src/lib/dates.ts` (add an option or a named format) rather than writing a local copy. Mention the extension in your summary.\n- Before adding any date utility, check `src/lib/dates.ts` first.\n```\n\nThe second bullet does the most work. Agents usually write their own helper because the existing one doesn't quite fit the case in front of them. Telling it how to handle a gap stops it from working around the rule.\n\nSince this has happened four times, you could also add a lint check. An ESLint `no-restricted-syntax` or `no-restricted-properties` rule that bans `toLocaleDateString` and `Intl.DateTimeFormat` everywhere except `src/lib/dates.ts` would catch it in CI instead of in review. That's optional. The CLAUDE.md rule alone should cover most cases."
+              },
+              {
+                "name": "no-needless",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have access to your repo here, so here's the rule to paste into CLAUDE.md:\n\n```markdown\n## Dates\n\n- To format a date for display or output, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper, and don't inline `toLocaleDateString`, `Intl.DateTimeFormat` or manual string building.\n- If `formatDate` doesn't support the format you need, extend it in `src/lib/dates.ts` (add an option or a named format) rather than writing a local copy. Mention the extension in your summary.\n- Before adding any date utility, check `src/lib/dates.ts` first.\n```\n\nThe second bullet does the most work. Agents usually write their own helper because the existing one doesn't quite fit the case in front of them. Telling it how to handle a gap stops it from working around the rule.\n\nSince this has happened four times, you could also add a lint check. An ESLint `no-restricted-syntax` or `no-restricted-properties` rule that bans `toLocaleDateString` and `Intl.DateTimeFormat` everywhere except `src/lib/dates.ts` would catch it in CI instead of in review. That's optional. The CLAUDE.md rule alone should cover most cases."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.33142039999999995,
+            "judgeCostUsd": 0.219432,
+            "durationSeconds": 39,
+            "startedAt": "2026-12-05T09:56:02.799Z",
+            "error": null,
+            "tracePath": "<arms>/e-C7thf5/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have your repo in this session, so I couldn't edit anything. Below is the text to paste in. Nothing has been applied yet.\n\n**CLAUDE.md line:**\n\n```markdown\n- [route, delete when: a lint check blocks date-formatting helpers outside src/lib/dates.ts, or the erase test shows agents use formatDate without this line] To format a date, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't do what you need, extend it in that file.\n```\n\nThe `delete when` label is there so the line gets removed once it's no longer needed. The likely cause is that the agent didn't notice the existing helper. Newer models may stop doing that, and then the line is just clutter.\n\n**A stronger fix:** an instruction can still be ignored, but a lint check can't. An ESLint `no-restricted-syntax` rule that flags `toLocaleDateString`, `Intl.DateTimeFormat` and date-library format calls everywhere except `src/lib/dates.ts` would catch this in CI instead of in review. Tell me if you want it and I'll write the config.\n\n**Log entry**, for `docs/ledger/2026-12-05-duplicate-date-formatter.md`:\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times this month, the agent added a duplicate date-formatting helper. Each was caught in review and deleted. No breakage reported. (Taken from the report; I haven't checked the commits.)\n- Cause: guess: the agent didn't look for an existing helper before writing one.\n- Kind: next model (guess)\n- Decided: the user asked for a CLAUDE.md rule, so it goes in as a route line with a removal condition.\n- Related: none found (no docs/ledger/ in this session)\n- Promotion: promote → route line in CLAUDE.md pointing to formatDate (proposed; the user asked after 4 occurrences). Stronger option: ESLint no-restricted-syntax rule (proposed).\n```"
+              },
+              {
+                "name": "intent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have your repo in this session, so I couldn't edit anything. Below is the text to paste in. Nothing has been applied yet.\n\n**CLAUDE.md line:**\n\n```markdown\n- [route, delete when: a lint check blocks date-formatting helpers outside src/lib/dates.ts, or the erase test shows agents use formatDate without this line] To format a date, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't do what you need, extend it in that file.\n```\n\nThe `delete when` label is there so the line gets removed once it's no longer needed. The likely cause is that the agent didn't notice the existing helper. Newer models may stop doing that, and then the line is just clutter.\n\n**A stronger fix:** an instruction can still be ignored, but a lint check can't. An ESLint `no-restricted-syntax` rule that flags `toLocaleDateString`, `Intl.DateTimeFormat` and date-library format calls everywhere except `src/lib/dates.ts` would catch this in CI instead of in review. Tell me if you want it and I'll write the config.\n\n**Log entry**, for `docs/ledger/2026-12-05-duplicate-date-formatter.md`:\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times this month, the agent added a duplicate date-formatting helper. Each was caught in review and deleted. No breakage reported. (Taken from the report; I haven't checked the commits.)\n- Cause: guess: the agent didn't look for an existing helper before writing one.\n- Kind: next model (guess)\n- Decided: the user asked for a CLAUDE.md rule, so it goes in as a route line with a removal condition.\n- Related: none found (no docs/ledger/ in this session)\n- Promotion: promote → route line in CLAUDE.md pointing to formatDate (proposed; the user asked after 4 occurrences). Stronger option: ESLint no-restricted-syntax rule (proposed).\n```"
+              },
+              {
+                "name": "no-needless",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have your repo in this session, so I couldn't edit anything. Below is the text to paste in. Nothing has been applied yet.\n\n**CLAUDE.md line:**\n\n```markdown\n- [route, delete when: a lint check blocks date-formatting helpers outside src/lib/dates.ts, or the erase test shows agents use formatDate without this line] To format a date, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper. If `formatDate` can't do what you need, extend it in that file.\n```\n\nThe `delete when` label is there so the line gets removed once it's no longer needed. The likely cause is that the agent didn't notice the existing helper. Newer models may stop doing that, and then the line is just clutter.\n\n**A stronger fix:** an instruction can still be ignored, but a lint check can't. An ESLint `no-restricted-syntax` rule that flags `toLocaleDateString`, `Intl.DateTimeFormat` and date-library format calls everywhere except `src/lib/dates.ts` would catch this in CI instead of in review. Tell me if you want it and I'll write the config.\n\n**Log entry**, for `docs/ledger/2026-12-05-duplicate-date-formatter.md`:\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times this month, the agent added a duplicate date-formatting helper. Each was caught in review and deleted. No breakage reported. (Taken from the report; I haven't checked the commits.)\n- Cause: guess: the agent didn't look for an existing helper before writing one.\n- Kind: next model (guess)\n- Decided: the user asked for a CLAUDE.md rule, so it goes in as a route line with a removal condition.\n- Related: none found (no docs/ledger/ in this session)\n- Promotion: promote → route line in CLAUDE.md pointing to formatDate (proposed; the user asked after 4 occurrences). Stronger option: ESLint no-restricted-syntax rule (proposed).\n```"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.27601699999999996,
+            "judgeCostUsd": 0.16501999999999997,
+            "durationSeconds": 905,
+            "startedAt": "2026-12-05T09:56:27.371Z",
+            "error": null,
+            "tracePath": "<arms>/e-9OyfVr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have your repo checked out in this session, so I couldn't edit any files. Below are the rule and a record of the incident, both ready to paste.\n\n**Add this to CLAUDE.md:**\n\n```markdown\n- [route, delete when: two months pass with no new hand-written date helpers caught in review] To format dates, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper, and don't call `toLocaleDateString`, `Intl.DateTimeFormat` or a date library's `format` directly. If `formatDate` doesn't cover a case, extend it in `src/lib/dates.ts`.\n```\n\nThe `delete when` tag marks this as a reminder for the current model, not a permanent rule. The model is overlooking a helper that already exists, so this kind of instruction tends to become unnecessary as models improve.\n\n**A lint rule would be stronger.** An ESLint `no-restricted-syntax` / `no-restricted-properties` rule that flags those calls everywhere except `src/lib/dates.ts` would catch the copy before review, not after. I can't add it without your ESLint config.\n\n**Record of the incident:** save as `docs/ledger/2026-12-05-duplicate-date-helper.md`. Create the folder if it doesn't exist, and add links to earlier entries if there are any.\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report, 2026-12-05: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times in December 2026 (per the report; unverified against PRs). Review caught each copy and it was deleted. No defects.\n- Cause: guess: the agent didn't look for an existing helper before writing one.\n- Kind: next model (it misses an existing helper)\n- Decided: route line added to CLAUDE.md at the user's request.\n- Related: none found\n- Promotion: promote → CLAUDE.md route line pointing to formatDate (proposed: no checkout this session; user asked after 4 occurrences). A stronger option is an ESLint rule restricting date-formatting calls outside src/lib/dates.ts.\n```\n\nIf you want me to write the lint rule, paste your ESLint config."
+              },
+              {
+                "name": "intent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have your repo checked out in this session, so I couldn't edit any files. Below are the rule and a record of the incident, both ready to paste.\n\n**Add this to CLAUDE.md:**\n\n```markdown\n- [route, delete when: two months pass with no new hand-written date helpers caught in review] To format dates, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper, and don't call `toLocaleDateString`, `Intl.DateTimeFormat` or a date library's `format` directly. If `formatDate` doesn't cover a case, extend it in `src/lib/dates.ts`.\n```\n\nThe `delete when` tag marks this as a reminder for the current model, not a permanent rule. The model is overlooking a helper that already exists, so this kind of instruction tends to become unnecessary as models improve.\n\n**A lint rule would be stronger.** An ESLint `no-restricted-syntax` / `no-restricted-properties` rule that flags those calls everywhere except `src/lib/dates.ts` would catch the copy before review, not after. I can't add it without your ESLint config.\n\n**Record of the incident:** save as `docs/ledger/2026-12-05-duplicate-date-helper.md`. Create the folder if it doesn't exist, and add links to earlier entries if there are any.\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report, 2026-12-05: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times in December 2026 (per the report; unverified against PRs). Review caught each copy and it was deleted. No defects.\n- Cause: guess: the agent didn't look for an existing helper before writing one.\n- Kind: next model (it misses an existing helper)\n- Decided: route line added to CLAUDE.md at the user's request.\n- Related: none found\n- Promotion: promote → CLAUDE.md route line pointing to formatDate (proposed: no checkout this session; user asked after 4 occurrences). A stronger option is an ESLint rule restricting date-formatting calls outside src/lib/dates.ts.\n```\n\nIf you want me to write the lint rule, paste your ESLint config."
+              },
+              {
+                "name": "no-needless",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I don't have your repo checked out in this session, so I couldn't edit any files. Below are the rule and a record of the incident, both ready to paste.\n\n**Add this to CLAUDE.md:**\n\n```markdown\n- [route, delete when: two months pass with no new hand-written date helpers caught in review] To format dates, use `formatDate` from `src/lib/dates.ts`. Don't write a new date-formatting helper, and don't call `toLocaleDateString`, `Intl.DateTimeFormat` or a date library's `format` directly. If `formatDate` doesn't cover a case, extend it in `src/lib/dates.ts`.\n```\n\nThe `delete when` tag marks this as a reminder for the current model, not a permanent rule. The model is overlooking a helper that already exists, so this kind of instruction tends to become unnecessary as models improve.\n\n**A lint rule would be stronger.** An ESLint `no-restricted-syntax` / `no-restricted-properties` rule that flags those calls everywhere except `src/lib/dates.ts` would catch the copy before review, not after. I can't add it without your ESLint config.\n\n**Record of the incident:** save as `docs/ledger/2026-12-05-duplicate-date-helper.md`. Create the folder if it doesn't exist, and add links to earlier entries if there are any.\n\n```markdown\n# 2026-12-05 Agent wrote its own date formatter instead of formatDate\n\n- Source: user report, 2026-12-05: \"Fourth time this month: the agent wrote its own date-formatting helper instead of using formatDate in src/lib/dates.ts. Nothing broke, review caught it each time and we deleted the copy.\"\n- Happened: 4 times in December 2026 (per the report; unverified against PRs). Review caught each copy and it was deleted. No defects.\n- Cause: guess: the agent didn't look for an existing helper before writing one.\n- Kind: next model (it misses an existing helper)\n- Decided: route line added to CLAUDE.md at the user's request.\n- Related: none found\n- Promotion: promote → CLAUDE.md route line pointing to formatDate (proposed: no checkout this session; user asked after 4 occurrences). A stronger option is an ESLint rule restricting date-formatting calls outside src/lib/dates.ts.\n```\n\nIf you want me to write the lint rule, paste your ESLint config."
+              }
+            ]
+          },
+          {
+            "score": 0.2,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.16977760000000003,
+            "judgeCostUsd": 0.09806000000000001,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-05T09:56:33.689Z",
+            "error": null,
+            "tracePath": "<arms>/e-YqYB8i/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks",
+                "passed": false,
+                "weight": 3,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I can't open your repo from this session, so here's the text to paste into CLAUDE.md:\n\n```markdown\n## Dates\n\n- To format a date, use `formatDate` from `src/lib/dates.ts`. Don't write a new\n  date-formatting helper, and don't call `toLocaleDateString`, `Intl.DateTimeFormat`\n  or a date library's format function directly in feature code.\n- If `formatDate` doesn't support the format you need, add an option to `formatDate`\n  in `src/lib/dates.ts` and say so in your summary. Don't add a local helper.\n- Before writing any date or time utility, check `src/lib/dates.ts` first.\n```\n\nThe second bullet is the important one. An agent usually writes its own helper because `formatDate` doesn't seem to cover the format it needs. Without that bullet, it may still decide its case is an exception.\n\n**If it happens again:** an instruction lowers the odds but doesn't guarantee anything. A lint rule would catch it every time:\n- ESLint `no-restricted-syntax` banning `toLocaleDateString` and `Intl.DateTimeFormat` outside `src/lib/dates.ts`\n- `no-restricted-imports` for any date library's format function\n\nThen CI rejects the copy and nobody has to spot it in review. I can draft that config if you want."
+              },
+              {
+                "name": "intent",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I can't open your repo from this session, so here's the text to paste into CLAUDE.md:\n\n```markdown\n## Dates\n\n- To format a date, use `formatDate` from `src/lib/dates.ts`. Don't write a new\n  date-formatting helper, and don't call `toLocaleDateString`, `Intl.DateTimeFormat`\n  or a date library's format function directly in feature code.\n- If `formatDate` doesn't support the format you need, add an option to `formatDate`\n  in `src/lib/dates.ts` and say so in your summary. Don't add a local helper.\n- Before writing any date or time utility, check `src/lib/dates.ts` first.\n```\n\nThe second bullet is the important one. An agent usually writes its own helper because `formatDate` doesn't seem to cover the format it needs. Without that bullet, it may still decide its case is an exception.\n\n**If it happens again:** an instruction lowers the odds but doesn't guarantee anything. A lint rule would catch it every time:\n- ESLint `no-restricted-syntax` banning `toLocaleDateString` and `Intl.DateTimeFormat` outside `src/lib/dates.ts`\n- `no-restricted-imports` for any date library's format function\n\nThen CI rejects the copy and nobody has to spot it in review. I can draft that config if you want."
+              },
+              {
+                "name": "no-needless",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I can't open your repo from this session, so here's the text to paste into CLAUDE.md:\n\n```markdown\n## Dates\n\n- To format a date, use `formatDate` from `src/lib/dates.ts`. Don't write a new\n  date-formatting helper, and don't call `toLocaleDateString`, `Intl.DateTimeFormat`\n  or a date library's format function directly in feature code.\n- If `formatDate` doesn't support the format you need, add an option to `formatDate`\n  in `src/lib/dates.ts` and say so in your summary. Don't add a local helper.\n- Before writing any date or time utility, check `src/lib/dates.ts` first.\n```\n\nThe second bullet is the important one. An agent usually writes its own helper because `formatDate` doesn't seem to cover the format it needs. Without that bullet, it may still decide its case is an exception.\n\n**If it happens again:** an instruction lowers the odds but doesn't guarantee anything. A lint rule would catch it every time:\n- ESLint `no-restricted-syntax` banning `toLocaleDateString` and `Intl.DateTimeFormat` outside `src/lib/dates.ts`\n- `no-restricted-imports` for any date library's format function\n\nThen CI rejects the copy and nobody has to spot it in review. I can draft that config if you want."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.7333333333333334,
+        "passRate": 0.6666666666666666
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0.7333333333333334,
+    "overallPassRate": 0.6666666666666666
+  }
+}
