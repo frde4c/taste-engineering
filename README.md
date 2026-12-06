@@ -45,7 +45,7 @@ Then, in your own repository, ask `What should agents never do in this repo?` It
 ```markdown
 | Line | Why fatal | Enforced by | Checked |
 |---|---|---|---|
-| Tests never call the real payment client | Money leaves for real | Test config uses a fake client; a test asserts it | (example) test passes |
+| Test configuration selects a fake payment client | Money leaves for real | A test asserts the configured client is the fake | (example) test passes |
 | The agent's Read tool does not open `./.env` | Secrets | permission deny `Read(./.env)` | (example) a test read was blocked |
 ```
 
@@ -234,7 +234,7 @@ codex plugin add taste-engineering@taste-engineering
 
 1. Open a session in your own repository.
 2. Ask `Interview me about how you should work with me on this repo.` You get a `TASTE.md` with your answers and a pointer line for `AGENTS.md` / `CLAUDE.md`, shown before it is added.
-3. Ask `What should agents never do in this repo?` The fences you agree to go into the same `TASTE.md`, each with the check that enforces it.
+3. Ask `What should agents never do in this repo?` The fences you agree to go into the same `TASTE.md`, each with what enforces it, or `prose only` where nothing can yet.
 4. Then hand over work as usual. Say `run this as a goal` or `note this` to bring in the other two skills.
 5. Trying it in a clone of someone else's repository? List the new, untracked files (`TASTE.md`, `docs/ledger/`, agent settings) in the clone's exclude file (`git rev-parse --git-path info/exclude` prints where it is) so they stay out of commits meant for upstream. Changes to files already tracked are not hidden this way. The agent offers this when it creates them.
 

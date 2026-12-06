@@ -45,7 +45,7 @@ claude plugin install taste-engineering@taste-engineering
 ```markdown
 | Line | Why fatal | Enforced by | Checked |
 |---|---|---|---|
-| Tests never call the real payment client | Money leaves for real | Test config uses a fake client; a test asserts it | (example) test passes |
+| Test configuration selects a fake payment client | Money leaves for real | A test asserts the configured client is the fake | (example) test passes |
 | The agent's Read tool does not open `./.env` | Secrets | permission deny `Read(./.env)` | (example) a test read was blocked |
 ```
 
@@ -234,7 +234,7 @@ codex plugin add taste-engineering@taste-engineering
 
 1. 在你自己的仓库里打开一个会话。
 2. 说 `就这个仓库里你该怎么和我合作，采访我一下。` 你会得到写着你答案的 `TASTE.md`，以及给 `AGENTS.md` / `CLAUDE.md` 的一行指针，加入前会先给你看。
-3. 问 `在这个仓库里，智能体绝对不能做什么？` 你同意的围栏写进同一个 `TASTE.md`，每一行都附上挡住它的检查。
+3. 问 `在这个仓库里，智能体绝对不能做什么？` 你同意的围栏写进同一个 `TASTE.md`，每一行都写明靠什么挡住；暂时没有手段的写 `prose only`。
 4. 之后照常交代工作。说 `把这个当作 goal 跑` 或 `把这个记下来`，另外两个技能就会用上。
 5. 如果是在别人仓库的克隆里试用，把新生成、未被跟踪的文件（`TASTE.md`、`docs/ledger/`、智能体设置）写进克隆的 exclude 文件（用 `git rev-parse --git-path info/exclude` 找到位置），让它们不进要提交给上游的提交。已经被跟踪的文件的改动，这样藏不住。智能体创建这些文件时会提示这个选项。
 

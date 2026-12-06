@@ -45,7 +45,7 @@ claude plugin install taste-engineering@taste-engineering
 ```markdown
 | Line | Why fatal | Enforced by | Checked |
 |---|---|---|---|
-| Tests never call the real payment client | Money leaves for real | Test config uses a fake client; a test asserts it | (example) test passes |
+| Test configuration selects a fake payment client | Money leaves for real | A test asserts the configured client is the fake | (example) test passes |
 | The agent's Read tool does not open `./.env` | Secrets | permission deny `Read(./.env)` | (example) a test read was blocked |
 ```
 
@@ -234,7 +234,7 @@ codex plugin add taste-engineering@taste-engineering
 
 1. 내 저장소에서 세션을 엽니다.
 2. `이 저장소에서 나랑 어떻게 일할지 인터뷰해 줘.`라고 합니다. 내 답이 담긴 `TASTE.md`와 `AGENTS.md` / `CLAUDE.md`에 넣을 포인터 한 줄이 나옵니다. 포인터는 넣기 전에 보여 줍니다.
-3. `이 저장소에서 에이전트가 절대 하면 안 되는 게 뭐야?`라고 합니다. 동의한 울타리가 같은 `TASTE.md`에 들어가고, 줄마다 그것을 막는 검사가 붙습니다.
+3. `이 저장소에서 에이전트가 절대 하면 안 되는 게 뭐야?`라고 합니다. 동의한 울타리가 같은 `TASTE.md`에 들어가고, 줄마다 무엇으로 막는지 적힙니다. 아직 막을 수단이 없으면 `prose only`입니다.
 4. 그다음은 평소처럼 일을 맡깁니다. `이거 goal로 돌려`, `이거 기록해 둬`라고 하면 나머지 두 스킬이 붙습니다.
 5. 남의 저장소를 클론해서 써 본다면, 새로 생긴, 추적되지 않는 파일(`TASTE.md`, `docs/ledger/`, 에이전트 설정)을 클론의 exclude 파일(`git rev-parse --git-path info/exclude`가 위치를 알려 줍니다)에 넣어 업스트림으로 보낼 커밋에서 빼세요. 이미 추적 중인 파일의 변경은 이렇게 숨겨지지 않습니다. 에이전트가 그 파일을 만들 때 이 선택지를 안내합니다.
 

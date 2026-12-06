@@ -45,7 +45,7 @@ claude plugin install taste-engineering@taste-engineering
 ```markdown
 | Line | Why fatal | Enforced by | Checked |
 |---|---|---|---|
-| Tests never call the real payment client | Money leaves for real | Test config uses a fake client; a test asserts it | (example) test passes |
+| Test configuration selects a fake payment client | Money leaves for real | A test asserts the configured client is the fake | (example) test passes |
 | The agent's Read tool does not open `./.env` | Secrets | permission deny `Read(./.env)` | (example) a test read was blocked |
 ```
 
@@ -234,7 +234,7 @@ codex plugin add taste-engineering@taste-engineering
 
 1. 在你自己的儲存庫裡開一個工作階段。
 2. 說 `就這個儲存庫裡你該怎麼和我合作，訪談我一下。` 你會得到寫著你答案的 `TASTE.md`，以及給 `AGENTS.md` / `CLAUDE.md` 的一行指標，加入前會先給你看。
-3. 問 `在這個儲存庫裡，代理絕對不能做什麼？` 你同意的圍欄寫進同一個 `TASTE.md`，每一行都附上擋住它的檢查。
+3. 問 `在這個儲存庫裡，代理絕對不能做什麼？` 你同意的圍欄寫進同一個 `TASTE.md`，每一行都寫明靠什麼擋住；暫時沒有手段的寫 `prose only`。
 4. 之後照常交代工作。說 `把這個當作 goal 跑` 或 `把這個記下來`，另外兩個技能就會用上。
 5. 如果是在別人儲存庫的複本裡試用，把新產生、未被追蹤的檔案（`TASTE.md`、`docs/ledger/`、代理設定）寫進複本的 exclude 檔（用 `git rev-parse --git-path info/exclude` 找到位置），讓它們不進要提交給上游的提交。已經被追蹤的檔案的改動，這樣藏不住。代理建立這些檔案時會提示這個選項。
 

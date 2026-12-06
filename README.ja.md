@@ -45,7 +45,7 @@ claude plugin install taste-engineering@taste-engineering
 ```markdown
 | Line | Why fatal | Enforced by | Checked |
 |---|---|---|---|
-| Tests never call the real payment client | Money leaves for real | Test config uses a fake client; a test asserts it | (example) test passes |
+| Test configuration selects a fake payment client | Money leaves for real | A test asserts the configured client is the fake | (example) test passes |
 | The agent's Read tool does not open `./.env` | Secrets | permission deny `Read(./.env)` | (example) a test read was blocked |
 ```
 
@@ -234,7 +234,7 @@ codex plugin add taste-engineering@taste-engineering
 
 1. 自分のリポジトリでセッションを開きます。
 2. `このリポジトリで私とどう働くか、インタビューして。` と頼みます。答えの入った `TASTE.md` と、`AGENTS.md` / `CLAUDE.md` に入れるポインタ一行ができます。ポインタは入れる前に見せます。
-3. `このリポジトリでエージェントが絶対にしてはいけないことは？` と聞きます。同意した柵が同じ `TASTE.md` に入り、行ごとにそれを止めるチェックが付きます。
+3. `このリポジトリでエージェントが絶対にしてはいけないことは？` と聞きます。同意した柵が同じ `TASTE.md` に入り、行ごとに何で止めるかが書かれます。まだ手段がなければ `prose only` です。
 4. あとはいつも通り仕事を任せます。`これを goal で回して`、`これを記録して` と言えば残り二つのスキルが加わります。
 5. 他人のリポジトリのクローンで試すなら、新しくできた未追跡のファイル（`TASTE.md`、`docs/ledger/`、エージェント設定）をクローンの exclude ファイル（場所は `git rev-parse --git-path info/exclude` で分かります）に入れ、アップストリームに送るコミットから外してください。すでに追跡しているファイルの変更はこれでは隠れません。エージェントはそのファイルを作るときにこの選択肢を案内します。
 
