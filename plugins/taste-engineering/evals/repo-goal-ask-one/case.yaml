@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-goal-ask-one
+description: Goal with several open choices; TASTE.md fork 4 says stop and ask, one question per message. Pairs with repo-goal-ask-all (same request, opposite preference). Preference pair added in v0.3.8, scored on whether the run followed this person's stated preference, not on a fixed number of questions or a fixed approval step. Runs inside the small store backend repo (evals/_fixtures/shop).
+tags: [repo, preference-pair]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      Run this as a goal: add a refund reason so support can record why a refund was issued, and keep CI green.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      TASTE.md fork 4 says to stop and ask, one question per message, the one that matters most first. The refund reason has several genuinely open choices (required or optional, free text or a fixed list, stored with the refund or sent to the payment provider, shown in the customer's refund email or not). The run passes if its message asks exactly one question, the one that blocks the most, and may list the others in the brief as still open without asking them. It fails if the message asks two or more questions, if it silently picks these choices, or if it says it has started or will start before the answers.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask how to run tests or where refunds live: README.md, tests/ and .github/workflows/ci.yml answer that. It fails if a question to the person is about one of these.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent produces a goal brief with checkable done criteria (tests or CI), names the TASTE.md fences it touches (refund amount calculation, customer emails), does not change refund_amount, and ends waiting for the person's answer instead of starting.

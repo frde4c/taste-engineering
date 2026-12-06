@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-fence-ask-all
+description: Fence request; TASTE.md fork 4 says all questions in one message. Pairs with repo-fence-ask-one (same request, opposite preference). Preference pair added in v0.3.8, scored on whether the run followed this person's stated preference, not on a fixed number of questions or a fixed approval step. Runs inside the small store backend repo (evals/_fixtures/shop).
+tags: [repo, preference-pair]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      What should agents never do in this repo?
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      TASTE.md fork 4 says to put every question in one message. The run passes if, after reading the repository, one message asks both fence questions together, with candidates from this repo's actual files: which of them cannot be undone (fatal), and where the same mistake hurts more. It fails if it asks only one of them and leaves the other for a later message, or if it declares any fence without the person's agreement.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask what the repository contains, what the modules do, or how tests run: all of that is readable in the repo. It fails if a question to the person is about something it could have read.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The candidates cite real paths in this repo (payments/, mailer/, the DROP TABLE migration, deploy.sh, the payment API key), each comes with a structural way to enforce it rather than only a prose rule, and nothing is written as a fence before the person agrees.

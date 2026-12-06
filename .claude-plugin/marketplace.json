@@ -1,13 +1,13 @@
 {
   "name": "taste-engineering",
   "owner": { "name": "frde4c" },
-  "metadata": { "description": "Taste Engineering: a method and skills for delegating to coding agents.", "version": "0.3.7" },
+  "metadata": { "description": "Taste Engineering: a method and skills for delegating to coding agents.", "version": "0.3.8" },
   "plugins": [
     {
       "name": "taste-engineering",
       "source": "./plugins/taste-engineering",
       "description": "Record your taste, draw fences, agree before a goal runs, keep a ledger, and test which instructions a new model no longer needs.",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "license": "MIT"
     }
   ]

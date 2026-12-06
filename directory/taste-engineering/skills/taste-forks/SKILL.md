@@ -7,7 +7,7 @@ description: Ask the person a few fork-in-the-road questions about how they want
 
 Taste is information only the person can give. Without it the agent falls back to the most likely answer. This skill turns that information into a file every later task can read.
 
-Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, delete when: …]` a depreciating hint (see the `erase-test` skill).
+Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, delete when: …]` how to get there (order, format, how to ask or get a yes), a depreciating hint (see the `erase-test` skill).
 
 ## Done
 
@@ -23,8 +23,8 @@ Labels: `[fence]` never crossed · `[goal]` done and how to check · `[route, de
 ## Steps
 
 1. `[route, delete when: models phrase questions in the repo's own terms unprompted]` Skim the README, top-level folders and recent commit titles, so options can be phrased in this repo's words ("a change to the checkout flow", not "a risky change").
-2. `[goal]` When the person asks to be interviewed or to set defaults, ask fork 0 first, then forks 3 and 4. Leave forks 5–8 until real work reaches them (step 5). During other work a missing `TASTE.md` is not a reason to interview: go to step 5.
-3. `[route, delete when: models ask one short question per message unprompted]` One question per message: one plain sentence, two or three one-line options, and "not sure".
+2. `[route, delete when: models start with whose taste it is and leave later forks until work reaches them, unprompted]` When the person asks to be interviewed or to set defaults, ask fork 0 first, then forks 3 and 4. Leave forks 5–8 until real work reaches them (step 5). During other work a missing `TASTE.md` is not a reason to interview: go to step 5.
+3. `[route, delete when: models ask short questions in the batch size the person prefers, one per message by default, unprompted]` One question per message, unless the person's taste file or request allows several: then ask the forks in scope together in one message. Each question is one plain sentence, two or three one-line options, and "not sure".
 4. `[goal]` Record each answer in the person's words with the date, then show the table and fix only what they point at.
 5. `[goal]` During later work, when a decision depends on taste and no applicable taste file answers it, ask that one fork at that moment and append it. Do not rerun the interview.
 
@@ -46,7 +46,7 @@ Forks 1 and 2 (what cannot be undone, where a mistake hurts more) belong to the 
 
 - `[goal]` Write it where its layer lives: `TASTE.md` at the repository root for a team, the agent's global config folder for one person (for example `~/.claude/TASTE.md` or `~/.codex/TASTE.md`), and the company's shared policy repository for a company.
 - `[goal]` Add one pointer line to each instruction file of the same layer that its agents read (`AGENTS.md` for Codex and `CLAUDE.md` for Claude Code in the repo, or the global ones for a person), naming the file's actual path. Both point at the same file; answers are not copied.
-- `[goal]` In a clone of someone else's repository, when you create `TASTE.md` or an instruction file there, offer in the same message to list the new, untracked files in the clone's exclude file (`git rev-parse --git-path info/exclude`) so they stay out of commits meant for upstream; it does not hide changes to files already tracked.
+- `[route, delete when: models offer to keep new files out of upstream commits in someone else's clone unprompted]` In a clone of someone else's repository, when you create `TASTE.md` or an instruction file there, offer in the same message to list the new, untracked files in the clone's exclude file (`git rev-parse --git-path info/exclude`) so they stay out of commits meant for upstream; it does not hide changes to files already tracked.
 - `[goal]` The taste that applies is the repo's `TASTE.md` plus every file a pointer line names in the repo's or the global `AGENTS.md` / `CLAUDE.md`. A fork missing from all of them, or answered `open` or "not sure", is unresolved. A file a pointer names but you cannot open is reported: its fences are unknown, not absent.
 - `[goal]` An answer in the person's own words is read by what it chooses, not by its wording. Fork 4: preferring to see a result and adjust it reads as guess and mark; wanting it settled before work starts reads as stop and ask. Fork 7: giving no number and rejecting a count reads as no promotion by count: a rule is only ever a candidate, handed to the person, and it takes effect only when they say yes. An answer that chooses none of a fork's options is unresolved for that fork: when work reaches it, ask once and add the reply beside the original, never over it.
 - `[fence]` Layers stack: every layer's fences apply, and a lower layer only sets taste inside the upper layers' fences. For a fork answered in several layers, the closest layer wins unless it would cross an upper layer's fence.
