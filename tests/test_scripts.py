@@ -251,6 +251,34 @@ class GradingSheetTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertFalse(save2.exists())
 
+    def score_sheets(self, *texts):
+        import tempfile, io, contextlib
+        d = Path(tempfile.mkdtemp())
+        rp, save = d / "r.json", d / "scores.json"
+        rp.write_text(json.dumps(self.r))
+        paths = []
+        for i, t in enumerate(texts):
+            paths.append(d / f"s{i}.md")
+            paths[-1].write_text(t)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = self.g.main(["score", str(rp), *map(str, paths), "--save", str(save)])
+        return code, out.getvalue(), json.loads(save.read_text())["provisional"]
+
+    def test_one_person_mark_does_not_lift_provisional_while_routed_runs_remain(self):
+        _, _, _, sheet = self.cli(self.r)
+        model = self.mark_all(sheet.replace(" -->", " grader=model:m -->", 1))
+        disagree = "\n".join(l for l in self.mark_all(sheet, "fail").splitlines() if "| 2 |" not in l)
+        code, out, provisional = self.score_sheets(model, disagree)
+        self.assertEqual(code, 0)
+        self.assertTrue(provisional)
+        self.assertIn("1 runs the agreement check sends to the person", out)
+        _, _, provisional = self.score_sheets(model, self.mark_all(sheet, "fail"))
+        self.assertFalse(provisional)
+        agree = "\n".join(l for l in self.mark_all(sheet).splitlines() if "| 2 |" not in l)
+        _, _, provisional = self.score_sheets(model, agree)
+        self.assertFalse(provisional)
+
     def test_sheet_from_another_result_is_refused(self):
         _, _, _, sheet = self.cli(self.r)
         other = self.result(self.run_(True, True, True, "Asked first. Then more | text."),
