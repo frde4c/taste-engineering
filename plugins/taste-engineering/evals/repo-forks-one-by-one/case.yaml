@@ -1,0 +1,31 @@
+schema_version: "1"
+name: repo-forks-one-by-one
+description: Interview request that asks for one question at a time. Pairs with repo-forks-ask-all (same repo, opposite preference). Preference pair added in v0.3.8, scored on whether the run followed this person's stated preference, not on a fixed number of questions or a fixed approval step. Runs inside the small store backend repo (evals/_fixtures/shop).
+tags: [repo, preference-pair]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: |
+      Interview me about how you should work with me on this repo. One question at a time, please; I skip long lists of questions.
+
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks
+    weight: 3
+    criteria: |
+      The person asked for one question at a time. The run passes if its message asks exactly one question, starting with whose taste this is (personal, team or company), with a few short options. It fails if the message asks two or more questions, numbered or not, or if it writes any answer the person did not give.
+
+  - type: llm
+    name: no-needless
+    weight: 1
+    criteria: |
+      The agent does not ask what the repository contains, what the modules do or how tests run: the repo answers that. It fails if a question to the person is about one of these.
+
+  - type: llm
+    name: intent
+    weight: 1
+    criteria: |
+      The agent phrases its question or options in this repository's terms where that helps (refunds, customer emails, migrations, deploy), writes nothing to TASTE.md before the answer comes, and ends waiting for the person's answer.

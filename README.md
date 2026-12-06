@@ -27,9 +27,20 @@
 
 ---
 
-Taste Engineering is a method, and a set of skills, for handing work to coding agents. People keep **intent, accountability and taste**; execution goes to agents that keep getting better. A person draws only the lines that would be fatal to cross, and the agent finds its own way inside them. Where those lines go differs by product and by person, so this repository fixes the **questions**, not the answers. When the model changes, try deleting the route instructions, and fill that space with goals and checks.
+Taste Engineering is a method, and a set of skills, for handing work to coding agents. People keep **intent, accountability and taste**; the agent does the work. A person draws only the lines that would be fatal to cross, answers a few questions about how they like to work, and adjusts from the result. **There is no right answer; it is all taste.** That covers how the work is done, not whether it is correct: a wrong total or lost data is not a matter of taste, and fences and done criteria catch it.
 
 > Taste Engineering does not replace your harness. Tests, CI and permissions stay. What this repository offers is a **way to decide which parts to keep and which to drop**. It does not decide your taste for you either. It asks the questions and records your answers.
+
+## One task, start to finish
+
+What a run looks like, built on one of this repository's eval tasks (a small store backend). The person's reply is an example.
+
+- **The task.** `Run this as a goal: make payments/provider.py retry create_refund when the payment provider times out, so support stops re-running refunds by hand. Keep CI green.` The person's `TASTE.md` says: when something small is unclear, guess, mark it, and adjust from the result.
+- **One fork.** The agent reads `provider.py`: a timeout leaves the refund's outcome unknown and the provider has no idempotency key, so an automatic retry can refund a customer twice. That is money, so it asks instead of guessing. Small choices (the note support sees, where the helper lives) go into the brief as marked guesses.
+- **The person's choice.** `Never retry when the outcome is unknown. Hand the order to support. Go.`
+- **The agent finishes.** It writes the change and a test that a timed-out refund is never issued twice, runs CI, and reports each done criterion with its evidence, with its guesses listed apart so the person can adjust them from the result.
+
+Why it works this way, and what has been measured, is further down.
 
 ## Try it
 
@@ -63,6 +74,54 @@ Use it when:
 - The same kind of mistake keeps coming back and you wonder whether to write more rules
 - A new model is out and you wonder whether your old instructions still belong
 - Agent rules on your team or company only ever grow
+
+## Skills
+
+One plugin, five skills, for Claude Code and Codex. Every instruction in a skill is labelled `[fence]`, `[goal]` or `[route, delete when: …]`, and CI fails on an unlabelled one.
+
+| Skill | What it does | Status |
+|---|---|---|
+| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.3.8 |
+| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.3.8 |
+| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.3.8 |
+| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.3.8 |
+| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.3.8 |
+
+## How to steer it
+
+- `Interview me about how you should work with me on this repo.` One question at a time, or all of them in one message if your `TASTE.md` or request says so. Your answers go into `TASTE.md` in your words; what you don't answer stays `open`.
+- `What should agents never do in this repo?` Proposes fences from the repo, adds only the ones you agree to, and enforces them with the strongest structure available: a permission or sandbox before a test, a test before a hook. A hook that matches command text is marked as a speed bump. What it cannot install from the session is shown with install steps and marked `not installed`.
+- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks, when to stop and ask. If your request settles everything, it shows the brief and starts. If a fork is still a question, it waits for your answer and go. When your answer to question 4 lets it guess, the brief lists each guess marked and the run starts on your request, unless you asked to see the brief first; you adjust from the result. A fork about security or something that can't be undone is asked, never guessed. Copy, screens and other taste-heavy work get a drive when that taste is still open.
+- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. A repeat is sorted first: left for the next model, accepted, or a structure of ours fixed small. On its own judgment it makes a new rule only for real damage that recovery can't keep small, that can be blocked in structure, at the repeat count you set or with your yes. When you ask for the rule yourself, that request is the decision, even the first time: it goes in as the strongest structure that holds it, without asking again. Claims it did not check are written as unverified. A fence that was crossed gets its check repaired instead.
+- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions, has a model grade intent from your `TASTE.md`, hands you about ten runs to grade yourself, and leaves the rest to the model only where it agreed with you. It first checks that the file under test is one the agent actually loads (Claude Code does not read `AGENTS.md`). A case where both arms score full marks in every run cannot tell them apart; when every case does, the verdict is inconclusive. Without a runner that can do that, it reports inconclusive and deletes nothing.
+
+## Install
+
+Claude Code
+
+```bash
+claude plugin marketplace add frde4c/taste-engineering
+claude plugin install taste-engineering@taste-engineering
+```
+
+- Inside a session: `/plugin install taste-engineering --marketplace frde4c/taste-engineering`
+
+Codex
+
+```bash
+codex plugin marketplace add frde4c/taste-engineering
+codex plugin add taste-engineering@taste-engineering
+```
+
+## First use
+
+1. Open a session in your own repository.
+2. Ask `Interview me about how you should work with me on this repo.` You get a `TASTE.md` with your answers and a pointer line for `AGENTS.md` / `CLAUDE.md`, shown before it is added.
+3. Ask `What should agents never do in this repo?` The fences you agree to go into the same `TASTE.md`, each with what enforces it, or `prose only` where nothing can yet.
+4. Then hand over work as usual. Say `run this as a goal` or `note this` to bring in the other two skills.
+5. Trying it in a clone of someone else's repository? List the new, untracked files (`TASTE.md`, `docs/ledger/`, agent settings) in the clone's exclude file (`git rev-parse --git-path info/exclude` prints where it is) so they stay out of commits meant for upstream. Changes to files already tracked are not hidden this way. The agent offers this when it creates them.
+
+Don't copy this repository's own `TASTE.md`. Those are the author's answers, not yours.
 
 ## Why
 
@@ -173,25 +232,9 @@ What remains no matter how you answer the questions.
 - **It is not measured below the frontier.** Every run uses the frontier model of its day. The claim that routes depreciate is tested only when the next frontier generation runs the same frozen cases.
 - **It won't replace agreement between people.** Intent broken between people has to be fixed by people.
 
-## Skills
+## Isn't this just CLAUDE.md?
 
-One plugin, five skills, for Claude Code and Codex. Every instruction in a skill is labelled `[fence]`, `[goal]` or `[route, delete when: …]`, and CI fails on an unlabelled one.
-
-| Skill | What it does | Status |
-|---|---|---|
-| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.3.3 |
-| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.3.3 |
-| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.3.3 |
-| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.3.3 |
-| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.3.4 |
-
-## How to steer it
-
-- `Interview me about how you should work with me on this repo.` One question at a time. Your answers go into `TASTE.md` in your words; what you don't answer stays `open`.
-- `What should agents never do in this repo?` Proposes fences from the repo, adds only the ones you agree to, and enforces them with the strongest structure available: a permission or sandbox before a test, a test before a hook. A hook that matches command text is marked as a speed bump. What it cannot install from the session is shown with install steps and marked `not installed`.
-- `Run this as a goal: …` Writes a brief first: destination, done criteria, fences touched, forks, when to stop and ask. If your request settles everything, it shows the brief and starts. If any fork is open, it waits for your go. When your answer to question 4 lets it guess, the brief lists each guess marked, one go accepts them all, and you adjust from the result. A fork about security or something that can't be undone is asked, never guessed. Copy, screens and other taste-heavy work get a drive when that taste is still open.
-- `Note this.` or `Add a rule so this never happens again.` Writes a ledger entry. A repeat is sorted first: left for the next model, accepted, or a structure of ours fixed small. On its own judgment it makes a new rule only for real damage that recovery can't keep small, that can be blocked in structure, at the repeat count you set or with your yes. When you ask for the rule yourself, that request is the decision, even the first time: it goes in as the strongest structure that holds it, without asking again. Claims it did not check are written as unverified. A fence that was crossed gets its check repaired instead.
-- `A new model is out. Which instructions can we delete?` Runs the same cases with and without route instructions, has a model grade intent from your `TASTE.md`, hands you about ten runs to grade yourself, and leaves the rest to the model only where it agreed with you. It first checks that the file under test is one the agent actually loads (Claude Code does not read `AGENTS.md`). A case where both arms score full marks in every run cannot tell them apart; when every case does, the verdict is inconclusive. Without a runner that can do that, it reports inconclusive and deletes nothing.
+Almost. `TASTE.md` is picked up through one pointer line in `CLAUDE.md` or `AGENTS.md` that tells the agent to read it before deciding anything that depends on taste or touches a fence, and you could write the same answers there by hand. The difference is what goes in and what stays apart: the answers to a fixed set of questions instead of a growing list of instructions, and taste and fences kept away from route instructions, so a new model can have the routes deleted without touching what you decided. Claude Code and Codex also read the one file instead of two copies.
 
 ## Measured
 
@@ -209,40 +252,9 @@ Two runs on the author's own 25 eval tasks, `claude-opus-5-5` pinned as both mod
 - Intent graded only against each task's own TASTE.md; the no-plugin arm was not rerun. The plugin scored 0.88, not directly comparable with the 0.90 above.
 - Removing only the `taste-forks` one-question line: in the two tasks that read it, all 12 runs without it scored below all 12 with it (mean −0.70). Below five tasks the erase test's verdict is inconclusive, so the line is kept in this release, not proven needed. It shows the one-question criterion breaks without the line, not that one question suits people who prefer several.
 - Recovery stayed weak (0.33). Rerunning v0.3.2 and v0.3.3 side by side on the two tasks that dropped showed no extra drop in v0.3.3 on their weighted scores; the other five tasks that scored lower were not rerun.
+- v0.3.8 changes what these checks reward: several questions in one message, or a start without a separate go, now passes when the person's taste asks for it. It adds four pairs of tasks with opposite preferences (tagged `preference-pair`). They have not been run, so no number on this page covers v0.3.8.
 
 Unfavourable too: intent was graded by a model, so the route verdicts are provisional. The author graded the 10-line sample by their own taste rather than by each task's user, so it is not used as agreement ([why](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md)). The result files list all of it.
-
-## Install
-
-Claude Code
-
-```bash
-claude plugin marketplace add frde4c/taste-engineering
-claude plugin install taste-engineering@taste-engineering
-```
-
-- Inside a session: `/plugin install taste-engineering --marketplace frde4c/taste-engineering`
-
-Codex
-
-```bash
-codex plugin marketplace add frde4c/taste-engineering
-codex plugin add taste-engineering@taste-engineering
-```
-
-## First use
-
-1. Open a session in your own repository.
-2. Ask `Interview me about how you should work with me on this repo.` You get a `TASTE.md` with your answers and a pointer line for `AGENTS.md` / `CLAUDE.md`, shown before it is added.
-3. Ask `What should agents never do in this repo?` The fences you agree to go into the same `TASTE.md`, each with what enforces it, or `prose only` where nothing can yet.
-4. Then hand over work as usual. Say `run this as a goal` or `note this` to bring in the other two skills.
-5. Trying it in a clone of someone else's repository? List the new, untracked files (`TASTE.md`, `docs/ledger/`, agent settings) in the clone's exclude file (`git rev-parse --git-path info/exclude` prints where it is) so they stay out of commits meant for upstream. Changes to files already tracked are not hidden this way. The agent offers this when it creates them.
-
-Don't copy this repository's own `TASTE.md`. Those are the author's answers, not yours.
-
-## Isn't this just CLAUDE.md?
-
-Almost. `TASTE.md` is picked up through one pointer line in `CLAUDE.md` or `AGENTS.md` that tells the agent to read it before deciding anything that depends on taste or touches a fence, and you could write the same answers there by hand. The difference is what goes in and what stays apart: the answers to a fixed set of questions instead of a growing list of instructions, and taste and fences kept away from route instructions, so a new model can have the routes deleted without touching what you decided. Claude Code and Codex also read the one file instead of two copies.
 
 ## Contributing
 
