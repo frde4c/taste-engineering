@@ -251,7 +251,7 @@ class GradingSheetTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertFalse(save2.exists())
 
-    def score_sheets(self, *texts):
+    def score_sheets(self, *texts, extra=()):
         import tempfile, io, contextlib
         d = Path(tempfile.mkdtemp())
         rp, save = d / "r.json", d / "scores.json"
@@ -262,7 +262,7 @@ class GradingSheetTest(unittest.TestCase):
             paths[-1].write_text(t)
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            code = self.g.main(["score", str(rp), *map(str, paths), "--save", str(save)])
+            code = self.g.main(["score", str(rp), *map(str, paths), "--save", str(save), *extra])
         return code, out.getvalue(), json.loads(save.read_text())["provisional"]
 
     def test_one_person_mark_does_not_lift_provisional_while_routed_runs_remain(self):
@@ -278,6 +278,8 @@ class GradingSheetTest(unittest.TestCase):
         agree = "\n".join(l for l in self.mark_all(sheet).splitlines() if "| 2 |" not in l)
         _, _, provisional = self.score_sheets(model, agree)
         self.assertFalse(provisional)
+        _, _, provisional = self.score_sheets(model, disagree, extra=("--min", "0"))
+        self.assertFalse(provisional)  # the same bar agree --min 0 uses
 
     def test_sheet_from_another_result_is_refused(self):
         _, _, _, sheet = self.cli(self.r)
@@ -459,3 +461,11 @@ class VersionsTest(unittest.TestCase):
             check_versions.ROOT = old
         self.assertEqual(len(problems), 1)
         self.assertIn("0.0.1", problems[0])
+        for broken in ({"plugins": []}, {"plugins": [{"name": "taste-engineering", "source": {"source": "local"}}]}):
+            m.write_text(json.dumps({**json.loads((ROOT / ".agents/plugins/marketplace.json").read_text()), **broken}))
+            check_versions.ROOT = d
+            try:
+                problems = check_versions.versions()[1]
+            finally:
+                check_versions.ROOT = old
+            self.assertEqual(len(problems), 1, problems)

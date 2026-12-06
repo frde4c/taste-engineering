@@ -51,7 +51,8 @@ and the responsibility; a model can take the rest once it agrees with them:
       Several sheets combine: a person's mark wins over the model's, and the
       count of runs each one graded is printed. --save writes every run's score
       by arm and case, for compare. The scores stay provisional while any run
-      that `agree` sends to the person is still graded by the model only.
+      that `agree` (with the same --min) sends to the person is still graded by
+      the model only.
 
   grading_sheet.py compare WITH=scores.json:with STRIPPED=other.json:with --margin 0.10
       The second arm minus the first, with a 95% bootstrap interval (resample
@@ -436,6 +437,7 @@ def main(argv=None):
     c.add_argument("result")
     c.add_argument("sheet", nargs="+")
     c.add_argument("--save", help="write every run's score by arm and case to this JSON file")
+    c.add_argument("--min", type=float, default=1.0, help="the agreement a kind needs, as given to agree; runs agree would still send to the person keep the scores provisional")
     k = sub.add_parser("compare")
     k.add_argument("first", metavar="NAME=scores.json:ARM")
     k.add_argument("second", metavar="NAME=scores.json:ARM")
@@ -460,7 +462,7 @@ def main(argv=None):
             return 2
         print(f"{arms[1][0]} - {arms[0][0]}: " + "\n".join(lines))
         if provisional and a.margin is not None:
-            print("provisional: intent was graded by a model only; this verdict deletes nothing until the person's grading is in")
+            print("provisional: intent is not yet graded by the person where the agreement check needs them; this verdict deletes nothing until it is")
         return 0
     with open(a.result, "rb") as f:
         raw = f.read()
@@ -521,7 +523,7 @@ def main(argv=None):
             else:
                 model_marks.update(sheet_marks)
                 split.update(sheet_split or {})
-        pending = agreement(model_marks, person_marks, split)[2]
+        pending = agreement(model_marks, person_marks, split, a.min)[2]
         if pending:
             provisional = True
             print(f"provisional: {len(pending)} runs the agreement check sends to the person"

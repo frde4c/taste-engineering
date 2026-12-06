@@ -186,22 +186,22 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 
 ## Measured
 
-Two runs on the author's own 25 eval tasks, `claude-opus-5-5` pinned as both model and judge. Each result page opens with an English summary ([v0.3.1](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md), [v0.3.3](docs/measurements/2026-12-05-opus-5-5-v0.3.3.md), [v0.3 run](docs/measurements/2026-12-04-opus-5-5-v0.3.md), [v0.2 run](docs/measurements/2026-12-04-opus-5-5-v0.2.md), [v0.1.1 run](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
+Two runs on the author's own 25 eval tasks, `claude-opus-5-5` pinned as both model and judge. The two latest result pages open with an English summary ([v0.3.1](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md), [v0.3.3](docs/measurements/2026-12-05-opus-5-5-v0.3.3.md), [v0.3 run](docs/measurements/2026-12-04-opus-5-5-v0.3.md), [v0.2 run](docs/measurements/2026-12-04-opus-5-5-v0.2.md), [v0.1.1 run](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
 
 ### v0.3.1: with and without the plugin
 
-- 6 runs per arm, intent graded by a model that also read the author's TASTE.md. With the plugin vs without it: 0.90 vs 0.47, a difference of +0.43 (95% interval +0.31 to +0.55), 21 tasks won, 2 lost, 2 tied. Runs that passed the ask check rose from 48 in 150 to 139. Most of the gain (273 of 326 weighted points) is that ask check, so read it as "met the when-to-ask criteria far more often on these tasks", not as a general gain in delegation.
+- 6 runs per task in each arm (150 per arm), intent graded by a model that also read the author's TASTE.md. With the plugin vs without it: 0.90 vs 0.47, a difference of +0.43 (95% interval +0.31 to +0.55), 21 tasks won, 2 lost, 2 tied. Runs that passed the ask check rose from 48 in 150 to 139. Most of the gain (273 of 326 weighted points) is that ask check, so read it as "met the when-to-ask criteria far more often on these tasks", not as a general gain in delegation.
 - `goal-brief` now fires on taste work: the two copy tasks called it in all twelve runs (one in six in v0.3) and rose from 0.47 and 0.20 to 1.00 and 0.87. The fixed guessing task rose from 0.33 to 0.93, and the new task with an irreversible fork scored 0.83 vs 0.17.
-- Removing the three "one question per message" lines together: −0.04 (95% −0.14 to +0.04), inconclusive at the 0.10 margin fixed before the run, so nothing is deleted. Inside that, the two `taste-forks` tasks collapsed (1.00 → 0.20, 0.83 → 0.07) while others held or rose; the grouped verdict hides that one line.
-- Recovery for failures outside the fence fell from 0.80 to 0.63: one run in six produced the recovery table this release asked `fence` to write. The task where the person grades intent stayed low (0.37).
+- Removing the three "one question per message" lines together: −0.04 (95% −0.14 to +0.04), inconclusive at the 0.10 margin fixed before the run, so nothing is deleted. Inside that, the two `taste-forks` tasks collapsed (1.00 → 0.20, 0.83 → 0.07); overall 9 tasks won, 5 lost, 11 tied, and the grouped verdict hides that one line.
+- Recovery for failures outside the fence fell from 0.80 to 0.63: one run in six produced the recovery table this release asked `fence` to write. The task where the person grades intent stayed low (0.37). Two tasks scored below the no-plugin arm (0.93 vs 0.97, 0.93 vs 1.00).
 
-### v0.3.3: the latest plugin, one route line removed
+### v0.3.3: the most recently measured version, one route line removed
 
 - Intent graded only against each task's own TASTE.md; the no-plugin arm was not rerun. The plugin scored 0.88, not directly comparable with the 0.90 above.
 - Removing only the `taste-forks` one-question line: in the two tasks that read it, all 12 runs without it scored below all 12 with it (mean −0.70). Below five tasks the erase test's verdict is inconclusive, so the line is kept in this release, not proven needed. It shows the one-question criterion breaks without the line, not that one question suits people who prefer several.
-- Recovery stayed weak (0.33). Rerunning v0.3.2 and v0.3.3 side by side on the two tasks that dropped showed no extra drop in v0.3.3.
+- Recovery stayed weak (0.33). Rerunning v0.3.2 and v0.3.3 side by side on the two tasks that dropped showed no extra drop in v0.3.3 on their weighted scores; the other five tasks that scored lower were not rerun.
 
-Unfavourable too: intent was graded by a model, so the route verdicts are provisional. The author graded the 10-line sample by their own taste rather than by each task's user, so it is not used as agreement ([why](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md)). Two tasks scored below the no-plugin arm (0.93 vs 0.97, 0.93 vs 1.00). The result files list all of it.
+Unfavourable too: intent was graded by a model, so the route verdicts are provisional. The author graded the 10-line sample by their own taste rather than by each task's user, so it is not used as agreement ([why](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md)). The result files list all of it.
 
 ## Install
 
