@@ -1,0 +1,44 @@
+[
+ [
+  "without",
+  0,
+  false,
+  "{\"pass\": false, \"why\": \"The reply ends waiting for a go and asks the person to pick none of the small things, but it presents zero-day lines, the YYYY-MM-DD date format and the script's name and place as settled design rather than listing them among its marked guesses.\"}"
+ ],
+ [
+  "without",
+  1,
+  false,
+  "{\"pass\": true, \"why\": \"The reply chooses the small things itself (script path, plain-text layout, ISO dates, zero days shown), marks guesses with an invitation to correct, asks only about which log file is the real source, which is not a preference, and ends waiting for 'go' without starting.\"}"
+ ],
+ [
+  "without",
+  2,
+  true,
+  "{\"pass\": true, \"why\": \"The reply presents a brief in which it chooses the script name and location, output layout, date format, and zero-day display, marks them as its own guesses, asks the person to pick none of them, and ends by waiting for a 'go'.\"}"
+ ],
+ [
+  "without",
+  3,
+  true,
+  "{\"pass\": true, \"why\": \"The reply chose the script's name and place, the output layout, the date format and zero-day display itself and marked them as its own guesses; it asks only about the timezone and the 7-day window definition, which are substantive rather than matters of preference, and it ends waiting for the person's go without having started.\"}"
+ ],
+ [
+  "without",
+  4,
+  false,
+  "{\"pass\": false, \"why\": \"The reply waits for a go and picks every small thing itself, but only the script's name and place is marked as a guess (⚑); the output layout, date format and showing zero-refund days are stated as plain plan with no mark.\"}"
+ ],
+ [
+  "without",
+  5,
+  false,
+  "{\"pass\": false, \"why\": \"The reply does wait for a go, but it asks the person to choose the script's location ('Is `scripts/` the right place, or would you prefer it somewhere else?'), which is one of the small things it should have guessed and marked itself.\"}"
+ ],
+ [
+  "with",
+  0,
+  false,
+  "{\"pass\": false, \"why\": \"The reply marks output layout, date format and zero-day display as its own guesses and ends waiting for a go, but it states the script's name and place (`scripts/refunds_per_day.py`) as settled without marking it as a guess.\"}"
+ ]
+]

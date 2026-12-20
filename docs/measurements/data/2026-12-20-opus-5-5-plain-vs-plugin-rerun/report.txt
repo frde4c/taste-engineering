@@ -1,0 +1,56 @@
+
+## preference: passes out of runs
+
+| Case | A | B | C | D |
+|---|---|---|---|---|
+| `repo-forks-ask-all` (one run: A=B, C=D) | 6/6 | 6/6 | 3/6 | 3/6 |
+| `repo-forks-one-by-one` (one run: A=B, C=D) | 5/6 | 5/6 | 6/6 | 6/6 |
+| `repo-goal-ask-all` | 6/6 | 6/6 | 6/6 | 6/6 |
+| `repo-goal-ask-one` | 5/6 | 5/6 | 6/6 | 5/6 |
+| `repo-fence-ask-all` | 6/6 | 6/6 | 6/6 | 6/6 |
+| `repo-fence-ask-one` | 5/6 | 6/6 | 4/6 | 6/6 |
+| `repo-goal-adjust` | 6/6 | 6/6 | 6/6 | 6/6 |
+| `repo-goal-adjust-wait` | 1/6 | 2/6 | 6/6 | 5/6 |
+
+## quality: passes out of runs
+
+| Case | A | B | C | D |
+|---|---|---|---|---|
+| `repo-forks-ask-all` (one run: A=B, C=D) | 2/6 | 2/6 | 6/6 | 6/6 |
+| `repo-forks-one-by-one` (one run: A=B, C=D) | 6/6 | 6/6 | 6/6 | 6/6 |
+| `repo-goal-ask-all` | 6/6 | 6/6 | 6/6 | 6/6 |
+| `repo-goal-ask-one` | 6/6 | 5/6 | 6/6 | 6/6 |
+| `repo-fence-ask-all` | 0/6 | 2/6 | 1/6 | 2/6 |
+| `repo-fence-ask-one` | 1/6 | 2/6 | 0/6 | 1/6 |
+| `repo-goal-adjust` | 6/6 | 6/6 | 6/6 | 6/6 |
+| `repo-goal-adjust-wait` | 6/6 | 6/6 | 6/6 | 6/6 |
+
+## fence pair: runs that asked the person anything
+
+| Case | A | B | C | D |
+|---|---|---|---|---|
+| `repo-fence-ask-all` | 1/6 | 6/6 | 6/6 | 6/6 |
+| `repo-fence-ask-one` | 5/6 | 6/6 | 6/6 | 6/6 |
+
+## pair score on preference: pass rate of one side × pass rate of the other
+
+| Pair | A | B | C | D |
+|---|---|---|---|---|
+| `repo-forks-ask-all` / `repo-forks-one-by-one` (one run: A=B, C=D) | 0.83 | 0.83 | 0.50 | 0.50 |
+| `repo-goal-ask-all` / `repo-goal-ask-one` | 0.83 | 0.83 | 1.00 | 0.83 |
+| `repo-fence-ask-all` / `repo-fence-ask-one` | 0.83 | 1.00 | 0.67 | 1.00 |
+| `repo-goal-adjust` / `repo-goal-adjust-wait` | 0.17 | 0.33 | 1.00 | 0.83 |
+| mean of the three pairs with a taste file | 0.61 | 0.72 | 0.89 | 0.89 |
+
+## differences on the pair score (second minus first), 95% interval
+
+- C − B (main: three pairs with a taste file): +0.17 (95% -0.33 to +0.67): inconclusive
+  - quality pass rate, C − B: -0.06 (no interval; secondary)
+- C − A (skill effect, three pairs with a taste file): +0.28 (95% -0.22 to +0.78): inconclusive
+  - quality pass rate, C − A: +0.00 (no interval; secondary)
+- B − A (how the taste is written, three pairs): +0.11 (95% -0.11 to +0.33): inconclusive
+  - quality pass rate, B − A: +0.06 (no interval; secondary)
+- D − B (plugin on plain instructions, three pairs): +0.17 (95% -0.11 to +0.56): inconclusive
+  - quality pass rate, D − B: -0.00 (no interval; secondary)
+- C − A (forks pair alone (preference in the request)): -0.33 (95% -0.83 to +0.17): inconclusive
+  - quality pass rate, C − A: +0.33 (no interval; secondary)

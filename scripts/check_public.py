@@ -21,8 +21,10 @@ PATTERNS = {
     "Slack token": r"\bxox[abprs]-[A-Za-z0-9-]{10,}",
     "Google API key": r"\bAIza[0-9A-Za-z_-]{35}\b",
 }
-EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
-ALLOWED_EMAIL_DOMAINS = {"example.com", "example.org", "example.net",
+# The local part needs a letter or digit: a diff line "+@pytest.fixture" is a decorator, not an address.
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]*[A-Za-z0-9][A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+# example.test: ".test" is reserved for testing (RFC 2606), agents write it in fixtures.
+ALLOWED_EMAIL_DOMAINS = {"example.com", "example.org", "example.net", "example.test",
                          "anthropic.com", "users.noreply.github.com"}
 SKIP_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp"}
 
