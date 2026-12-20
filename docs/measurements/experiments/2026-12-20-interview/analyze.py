@@ -21,7 +21,7 @@ REPS = (1, 2, 3)
 SEED, DRAWS, MARGIN = 20261220, 10000, 0.10
 
 
-def runs_of(case, arm="with"):
+def runs_of(case, arm="without"):
     return [r for r in case["arms"].get(arm, []) if not r.get("error")]
 
 
@@ -72,7 +72,7 @@ def load(plain, plugin, ids):
             out["N"][i]["b"].append(passed(r, "pole_b"))
         for pole in "ab":
             for rep in REPS:
-                for arm, src, key in (("O", p, "with"), ("B", p, "with"), ("P", q, "without"), ("P+", q, "with")):
+                for arm, src, key in (("O", p, "without"), ("B", p, "without"), ("P", q, "without"), ("P+", q, "with")):
                     name = f"{'P' if arm == 'P+' else arm}__{i}__{pole}__r{rep}"
                     rs = runs_of(src[name], key)
                     if rs:

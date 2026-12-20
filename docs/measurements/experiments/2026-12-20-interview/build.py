@@ -56,6 +56,8 @@ def case(suite, name, dim, graders, runs, evals, files=None, text=None):
     for gname, criterion in graders:
         y += ["  - type: llm", f"    name: {gname}", "    weight: 1", "    criteria: |", block(criterion, 6), ""]
     (dst / "case.yaml").write_text("\n".join(y), encoding="utf-8")
+    # the same case for tasks.py, which does not read YAML
+    (dst / "case.json").write_text(json.dumps({"prompt": dim["task"], "max_turns": 10, "runs": runs, "graders": graders}, indent=2), encoding="utf-8")
 
 
 def fresh(suite, evals):

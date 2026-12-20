@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run one interview: an agent in a fresh copy of the fixture repo, and a simulated maintainer who answers it.
 
-    python3 interview.py --arm P|B --profile 1|2 --rep N --dims selected.json --fixture DIR --out DIR [--plugin DIR]
+    python3 interview.py --arm P|B --profile 1|2 --rep N --dims selected.json --fixture DIR --out DIR --base DIR [--plugin DIR]
 
 Arm P loads the plugin (--plugin DIR); arm B loads nothing. Everything else is the same:
 the three scripted requests below, the simulated maintainer (person.md), the tools, the question budget.
@@ -137,7 +137,8 @@ def run(a):
             n += 1
         out.rename(out.parent / f"{name}.failed-{n}")
     out.mkdir(parents=True)
-    work = Path(tempfile.mkdtemp(prefix=f"iv-{name}-"))
+    Path(a.base).mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=f"iv-{name}-", dir=a.base))
     cwd, empty = work / "shop", work / "empty"
     cwd.mkdir()
     empty.mkdir()
@@ -206,6 +207,7 @@ if __name__ == "__main__":
     p.add_argument("--fixture", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--plugin")
+    p.add_argument("--base", required=True, help="where the working copy is made: below a trusted directory, so a CLAUDE.md the interview writes is loaded on its later turns as it would be in a person's own repository")
     a = p.parse_args()
     if (a.arm == "P") != bool(a.plugin):
         sys.exit("arm P needs --plugin, arm B must not have it")
