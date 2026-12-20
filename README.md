@@ -29,6 +29,8 @@
 
 Taste Engineering is a method, and a set of skills, for handing work to coding agents. People keep **intent, accountability and taste**; the agent does the work. A person draws only the lines that would be fatal to cross, answers a few questions about how they like to work, and adjusts from the result. **There is no right answer; it is all taste.** That covers how the work is done, not whether it is correct: a wrong total or lost data is not a matter of taste, and fences and done criteria catch it.
 
+What the skills add is narrow: **an interview that gets your answers into a file the agent reads, and a test that shows which instructions you can delete.** They do not make a model follow what is already written any better: plain sentences in `CLAUDE.md` are followed just as well ([measured](docs/measurements/2026-12-20-opus-5-5-plain-vs-plugin.md)).
+
 > Taste Engineering does not replace your harness. Tests, CI and permissions stay. What this repository offers is a **way to decide which parts to keep and which to drop**. It does not decide your taste for you either. It asks the questions and records your answers.
 
 ## One task, start to finish
@@ -227,6 +229,7 @@ What remains no matter how you answer the questions.
 ## What it can't do
 
 - **It won't decide your taste for you.** With blank answers, the result falls back to the most likely answer.
+- **It won't make a model follow what you wrote any better.** With the same preferences as plain sentences in `CLAUDE.md` and no plugin, the model followed them in 32 of 36 runs; with the plugin and `TASTE.md`, in 31 of 36.
 - **It won't draw your fence for you.** What counts as fatal is decided by someone who knows the product.
 - **It won't make a weak model strong.** It only lets a strong model run with fewer ties.
 - **It is not measured below the frontier.** Every run uses the frontier model of its day. The claim that routes depreciate is tested only when the next frontier generation runs the same frozen cases.
@@ -234,9 +237,11 @@ What remains no matter how you answer the questions.
 
 ## Isn't this just CLAUDE.md?
 
-Almost. `TASTE.md` is picked up through one pointer line in `CLAUDE.md` or `AGENTS.md` that tells the agent to read it before deciding anything that depends on taste or touches a fence, and you could write the same answers there by hand. The difference is what goes in and what stays apart: the answers to a fixed set of questions instead of a growing list of instructions, and taste and fences kept away from route instructions, so a new model can have the routes deleted without touching what you decided. Claude Code and Codex also read the one file instead of two copies.
+For following what is written, yes. With the same answers as plain sentences in `CLAUDE.md`, the model followed them as often as it followed `TASTE.md` with the plugin (see Measured). `TASTE.md` is picked up through one pointer line in `CLAUDE.md` or `AGENTS.md` that tells the agent to read it before deciding anything that depends on taste or touches a fence, and you could write the same answers there by hand. What the skills do comes before and after the file: they ask the questions that get the answers out of you, and they keep taste and fences apart from route instructions, so a new model can have the routes deleted without touching what you decided. Claude Code and Codex also read the one file instead of two copies. Whether a file made by that interview works better than one you write yourself has not been measured.
 
 ## Measured
+
+Read the latest run first: on following a preference that is already written down, the plugin showed no advantage over a plain `CLAUDE.md`. The larger differences in the earlier runs are against a no-plugin arm, on checks worded in the skills' own terms (fork numbers, `TASTE.md`).
 
 Two runs on the author's own 25 eval tasks, `claude-opus-5-5` pinned as both model and judge. The two latest result pages open with an English summary ([v0.3.1](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md), [v0.3.3](docs/measurements/2026-12-05-opus-5-5-v0.3.3.md), [v0.3 run](docs/measurements/2026-12-04-opus-5-5-v0.3.md), [v0.2 run](docs/measurements/2026-12-04-opus-5-5-v0.2.md), [v0.1.1 run](docs/measurements/2026-12-04-opus-5-5.md), [first run](docs/measurements/2026-12-04-opus.md)).
 
