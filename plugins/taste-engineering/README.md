@@ -22,11 +22,11 @@ Skip it for small changes that are easy to undo and easy to check by eye.
 
 ## What it writes, runs and sends
 
-- **Writes** only inside the repository you are working in, and only what you agree to: `TASTE.md`, entries under `docs/ledger/`, measurement notes under `docs/measurements/`, a pointer line and labels in your instruction file (`CLAUDE.md` or `AGENTS.md`), and, in a clone of someone else's repository and with your consent, the clone's exclude list (`.git/info/exclude`).
+- **Writes** inside the repository you are working in, and only what you agree to: `TASTE.md`, entries under `docs/ledger/`, measurement notes under `docs/measurements/`, a pointer line and labels in your instruction file (`CLAUDE.md` or `AGENTS.md`), and, in a clone of someone else's repository and with your consent, the clone's exclude list (`.git/info/exclude`). One exception, shown to you first like the rest: when the taste you record is yours alone and not the team's, `taste-forks` writes it to your agent's own config folder (`~/.claude/TASTE.md` or `~/.codex/TASTE.md`) and adds one pointer line to the global instruction file there, so it applies in every repository. Company-wide taste goes to the policy repository you name.
 - **Changes agent permissions only as you agree.** For each fence you agree to, `fence` adds the structure that enforces it in your repository: a permission deny rule, a test, a hook or a CI check. It shows the diff before committing, and never loosens an existing permission, hook or CI check without your yes. Where it cannot write a file (such as `.claude/`), it shows the contents for you to install.
 - **Runs** no hooks or MCP servers of its own. `erase-test` tells the agent to run its bundled Python scripts (standard library only) to label instructions, make a stripped copy of an instruction file, and keep grading sheets. Its `judge` step calls your own installed `claude` CLI (`claude -p`, no tools) to grade eval runs, so that step uses your Claude account like any other Claude Code request.
 - **Eval cases** under `evals/` are for measuring the plugin with `claude plugin eval`. Their `scaffold.sh` copies a fixture repository from `evals/_fixtures/` into an empty run directory and makes three local git commits; it refuses to run in a non-empty directory and ignores your git config.
-- **Sends** nothing anywhere else. There are no network calls, no telemetry and no stored data outside your repository.
+- **Sends** nothing anywhere else. There are no network calls, no telemetry, and no stored data beyond the files listed above.
 
 ## License
 

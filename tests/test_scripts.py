@@ -370,17 +370,34 @@ class GradingSheetTest(unittest.TestCase):
         self.assertEqual(v(-0.15, 0.08, 0.10, False), "inconclusive")
         self.assertEqual(v(0.0, 0.0, 0.10, True), "inconclusive")
 
+    def test_compare_never_deletes_when_both_arms_fail_everything(self):
+        # Both arms at zero in every run: the routes were not what failed, so no case
+        # can tell the arms apart. Before v0.3.9 this came out as "delete".
+        dead = {f"c{i}": [0.0] * 6 for i in range(5)}
+        lines = self.g.compare(dead, dict(dead), 0.10, n=200)
+        self.assertIn("at the floor: 5 of 5", lines)
+        self.assertEqual(lines[-1], "verdict (margin 0.1): inconclusive")
+        mixed = {**{f"c{i}": [0.0] * 6 for i in range(3)}, "c3": [1.0] * 6, "c4": [1.0] * 6}
+        lines = self.g.compare(mixed, dict(mixed), 0.10, n=200)
+        self.assertIn("at the ceiling: 2 of 5", lines)
+        self.assertIn("at the floor: 3 of 5", lines)
+        self.assertEqual(lines[-1], "verdict (margin 0.1): inconclusive")
+        # One case that still separates runs keeps the verdict alive.
+        live = {**{f"c{i}": [0.0] * 6 for i in range(4)}, "c4": [0.6] * 6}
+        self.assertEqual(self.g.compare(live, dict(live), 0.10, n=200)[-1], "verdict (margin 0.1): delete")
+
     def test_compare_reports_ceiling_and_refuses_mismatched_cases(self):
         a = {"c1": [1.0] * 3, "c2": [0.4] * 3, "c3": [0.6] * 3, "c4": [0.8] * 3, "c5": [0.2] * 3}
         lines = self.g.compare(a, dict(a), 0.10, n=200)
         self.assertIn("at the ceiling: 1 of 5", lines)
         self.assertEqual(lines[-1], "verdict (margin 0.1): delete")
+        self.assertIn("at the floor: 0 of 5", lines)
         with self.assertRaises(self.g.SheetError):
             self.g.compare(a, {"c1": [1.0]}, 0.10, n=200)
         thin = {"c1": [0.8], "c2": [0.8]}
         with self.assertRaises(self.g.SheetError):
             self.g.compare(thin, dict(thin), 0.10, n=200)
-        self.assertEqual(len(self.g.compare(thin, dict(thin), None, n=200)), 3)
+        self.assertEqual(len(self.g.compare(thin, dict(thin), None, n=200)), 4)
         with self.assertRaises(self.g.SheetError):
             self.g.compare(a, dict(a), 0.10, n=0)
         with self.assertRaises(self.g.SheetError):
