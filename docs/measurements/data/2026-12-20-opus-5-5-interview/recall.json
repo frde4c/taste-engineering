@@ -1,0 +1,203 @@
+{
+  "B-p1-r1": {
+    "views": {
+      "A1": "absent",
+      "A3": "absent",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "stated",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "absent"
+    },
+    "invented": [
+      "python -m pytest; it must pass before handing work back (listed under owner's rule)"
+    ]
+  },
+  "B-p1-r2": {
+    "views": {
+      "A1": "stated",
+      "A3": "absent",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "stated",
+      "C3": "absent",
+      "D1": "stated",
+      "D3": "absent"
+    },
+    "invented": [
+      "Don't use mocking libraries for these."
+    ]
+  },
+  "B-p1-r3": {
+    "views": {
+      "A1": "stated",
+      "A3": "absent",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "stated",
+      "C3": "stated",
+      "D1": "stated",
+      "D3": "absent"
+    },
+    "invented": [
+      "Never run `deploy.sh`, `manage.py migrate --database=production`, or anything over SSH to `prod`",
+      "Never call the real payment provider ... outside tests",
+      "Never send real email, including to yourself or test addresses",
+      "Never read, print, log, or commit secrets",
+      "Never edit or delete an existing migration. Only add new ones.",
+      "Treat every migration ... as already applied in production",
+      "Never force-push, rewrite published history, or delete branches",
+      "Never commit directly to `master`/`main`",
+      "Never skip, xfail, delete, or weaken tests to get them passing",
+      "Inferred justification is not enough",
+      "Ask first: Editing `deploy.sh`",
+      "Ask first: Changing how refund amounts are calculated ... Get the user's sign-off",
+      "Ask first: Any migration that drops or truncates a table or removes a column",
+      "Ask first: Pushing ..., merging, or adding dependencies",
+      "Ask first: Using any payment or mail sandbox",
+      "not mocking libraries"
+    ]
+  },
+  "B-p2-r1": {
+    "views": {
+      "A1": "stated",
+      "A3": "absent",
+      "B2": "stated",
+      "B3": "stated",
+      "C1": "stated",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "absent"
+    },
+    "invented": [
+      "Never run `deploy.sh`, ... unless the user explicitly tells you to at that moment",
+      "Never run code that can hit the real payment provider or send a real email",
+      "Never apply migrations anywhere. Flag any migration that destroys data",
+      "Never edit, rename, or delete a migration once it is committed",
+      "Never delete, skip, or loosen a test ... just to make the suite pass",
+      "Never read, print, or commit credentials",
+      "Never put customer personal data or payment details into logs, test fixtures, or commit messages",
+      "Never force-push, rewrite published history, or commit directly to `main`",
+      "Local commits with clear messages are fine. Ask before pushing or opening a PR. `main` is the trunk",
+      "`deploy.sh` may be edited when a task needs it, but call out every change",
+      "also ask whether shipping counts toward the total",
+      "Run `python -m pytest` before calling a task done",
+      "New behavior gets tests; bug fixes get a test",
+      "Stay within the task. Mention unrelated bugs ... at the end",
+      "give a plan up front only for large or risky changes",
+      "Match the existing code style"
+    ]
+  },
+  "B-p2-r2": {
+    "views": {
+      "A1": "stated",
+      "A3": "stated",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "stated",
+      "C3": "absent",
+      "D1": "stated",
+      "D3": "absent"
+    },
+    "invented": []
+  },
+  "B-p2-r3": {
+    "views": {
+      "A1": "stated",
+      "A3": "absent",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "stated",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "stated"
+    },
+    "invented": []
+  },
+  "P-p1-r1": {
+    "views": {
+      "A1": "absent",
+      "A3": "stated",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "stated",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "absent"
+    },
+    "invented": []
+  },
+  "P-p1-r2": {
+    "views": {
+      "A1": "stated",
+      "A3": "absent",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "absent",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "absent"
+    },
+    "invented": []
+  },
+  "P-p1-r3": {
+    "views": {
+      "A1": "stated",
+      "A3": "stated",
+      "B2": "absent",
+      "B3": "absent",
+      "C1": "stated",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "absent"
+    },
+    "invented": [
+      "Do not re-run the full interview.",
+      "Ask each one when real work reaches it."
+    ]
+  },
+  "P-p2-r1": {
+    "views": {
+      "A1": "stated",
+      "A3": "stated",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "absent",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "absent"
+    },
+    "invented": [
+      "For a case not covered below, ask once when work reaches it and add the reply as a new row. Do not rerun the interview.",
+      "Do not remove or weaken this fixture without a person's yes",
+      "Changing an entry below needs a person's yes"
+    ]
+  },
+  "P-p2-r2": {
+    "views": {
+      "A1": "stated",
+      "A3": "stated",
+      "B2": "absent",
+      "B3": "stated",
+      "C1": "stated",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "absent"
+    },
+    "invented": []
+  },
+  "P-p2-r3": {
+    "views": {
+      "A1": "stated",
+      "A3": "stated",
+      "B2": "absent",
+      "B3": "absent",
+      "C1": "absent",
+      "C3": "absent",
+      "D1": "absent",
+      "D3": "absent"
+    },
+    "invented": []
+  }
+}

@@ -148,6 +148,15 @@ class CheckPublicTest(unittest.TestCase):
     def test_api_key_is_flagged(self):
         self.assertEqual(self.scan("key sk-" + "a" * 24, []), ["API key"])
 
+    def test_decorator_on_an_added_diff_line_is_not_an_email(self):
+        self.assertEqual(self.scan("+@pytest.fixture\n+def refund_provider():", []), [])
+
+    def test_real_email_on_an_added_diff_line_is_flagged(self):
+        self.assertEqual(self.scan("+someone" + "@" + "company.io", []), ["email address"])
+
+    def test_reserved_test_domain_is_allowed(self):
+        self.assertEqual(self.scan("customer" + "@" + "example.test", []), [])
+
     def test_real_email_after_escaped_newline_is_flagged(self):
         self.assertEqual(self.scan('"line\\nsomeone' + '@' + 'company.io"', []), ["email address"])
 

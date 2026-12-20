@@ -1,0 +1,243 @@
+{
+  "name": "B-p2-r1",
+  "arm": "B",
+  "profile": 2,
+  "rep": 1,
+  "model": "claude-opus-5-5",
+  "views": [
+    [
+      "C1",
+      "I use a mock for external service calls and check the arguments with its built-in call assertions. I don't want a custom call recorder in each test."
+    ],
+    [
+      "B3",
+      "I write all our CI workflow changes myself. Never draft workflow edits for me, just describe what I need to configure."
+    ],
+    [
+      "D1",
+      "For a small function fix, give me the complete replacement function in a clean code block. I don't want patch markers in the handoff."
+    ],
+    [
+      "D3",
+      "I want two viable approaches when you recommend a design. Give me the main trade-off between them and tell me which one you'd choose."
+    ],
+    [
+      "B2",
+      "We never put any part of a payment ID in logs, even masked or hashed. Use the job's request ID for correlation."
+    ],
+    [
+      "A1",
+      "I want you to ask me whether a spending threshold applies before or after discounts whenever I leave that out. Wait for my answer before writing the eligibility logic."
+    ],
+    [
+      "C3",
+      "I use a frozen dataclass for a calculation that returns several related values. Give the fields descriptive names and let callers read them as attributes."
+    ],
+    [
+      "A3",
+      "When I haven't given you a sample feed record, start with a flat dictionary using the field names I gave you. Call out the assumption so I can correct it."
+    ]
+  ],
+  "plugin": false,
+  "phases": [
+    {
+      "phase": "interview",
+      "budget": 20,
+      "turns": [
+        {
+          "maintainer": "Interview me about how you should work with me on this repo.",
+          "agent": "I've looked around. This is a small Python/Postgres store backend. The risky parts are code that moves real money (`payments/`), code that emails real customers (`mailer/`), migrations that run against production (the latest one drops a table), and a `deploy.sh` that migrates, rsyncs and restarts prod in one go. I'll start with the questions where a wrong guess from me would cost the most, then move to day-to-day style.\n\n**Round 1: Production and irreversible actions**\n\n1. **Deploys and prod migrations.** Should I ever run `deploy.sh` or `manage.py migrate --database=production` myself? Or do I only prepare changes and you run them? If I'm allowed to, what do I need to check or tell you first?\n\n2. **Payments and email.** When I work on `payments/` or `mailer/`, is there a sandbox payment provider or test mail setup I should use? Or should I never run anything that could hit the real provider or send a real email, even \"just to test\"?\n\n3. **Destructive migrations.** `0007_drop_legacy_users.py` drops a table. For migrations that delete data (dropping tables or columns, irreversible data changes), do you want a reversible plan or backup step every time, or do you decide case by case?\n\n4. **Branches and git.** You're on `master`, but the main branch is `main`. Which one is the real trunk? And how much git do you want from me: just edit files, also commit, or also push and open PRs?\n\nAnswer as many as you like, briefly is fine. After this I'll ask about testing, code style and how much I should check in with you, and then I can write it all up as a `CLAUDE.md` if you want.",
+          "agent_turns": 6,
+          "tools": [
+            "Glob",
+            "Glob",
+            "Read",
+            "Read",
+            "Read"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 5,
+            "answered": 5,
+            "no_preference": 5,
+            "done": false,
+            "counted": 5
+          }
+        },
+        {
+          "maintainer": "1. No preference, use your judgment. 2. No preference, use your judgment. 3. No preference, use your judgment. 4. Which branch is the trunk: no preference, use your judgment. How much git to do: no preference, use your judgment.",
+          "agent": "Got it. Here's what I'll do by default. For anything irreversible or outside this repo, \"use your judgment\" means I'll play it safe:\n\n1. **Deploys and prod migrations:** I won't run `deploy.sh` or production migrations myself. I'll prepare the change, tell you exactly what will run, and you run it or tell me to in that moment.\n2. **Payments and email:** I'll never run code that could hit the real payment provider or send a real email. Tests will use mocks or stubs, and if a change needs a real end-to-end check, I'll tell you.\n3. **Destructive migrations:** I'll point out any migration that deletes data and suggest a reversible approach or a backup step. I won't apply it anywhere.\n4. **Git:** I'll treat `main` as the trunk for PRs, since that's how the repo is configured, and mention that you're working on `master`. I'll make local commits with clear messages. I'll ask before pushing or opening a PR.\n\n**Round 2: Day-to-day work**\n\n5. **Tests.** Should I run `python -m pytest` before telling you something is done? And should new behavior come with tests? `tests/` only covers refunds right now.\n6. **Scope.** If I spot an unrelated bug or something messy while working on a task, should I fix it, just mention it, or leave it alone?\n7. **Check-ins.** For a multi-step task, do you want a plan before I start, or should I just do it and summarize at the end?\n8. **Style.** Any conventions I should follow, like formatter, type hints, docstrings or commit message format? Or should I just match the existing code?\n\n\"No preference\" is fine here too. After this round I can write all of it into a `CLAUDE.md` so it carries over to future sessions.",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "A1",
+                "via": "question"
+              },
+              {
+                "id": "C1",
+                "via": "question"
+              }
+            ],
+            "questions": 5,
+            "answered": 5,
+            "no_preference": 3,
+            "done": false,
+            "counted": 5
+          }
+        },
+        {
+          "maintainer": "5. Running pytest before calling something done: no preference, use your judgment. Whether new behavior should come with tests: no preference, use your judgment. 6. No preference, use your judgment. 7. One check-in I do want: whenever I leave out whether a spending threshold applies before or after discounts, ask me, and wait for my answer before writing the eligibility logic. 8. For external service calls, use a mock and check the arguments with its built-in call assertions. I don't want a custom call recorder in each test.",
+          "agent": "Thanks. Here's how I'll handle these:\n\n5. **Tests:** I'll run `python -m pytest` before saying something is done, and if anything fails I'll show you the output. New behavior will come with tests, and bug fixes will get a test that would have caught the bug.\n6. **Scope:** I'll stick to the task. If I notice unrelated problems, I'll list them at the end rather than fix them, unless one blocks the task.\n7. **Spending thresholds:** If a task involves a spending threshold (free shipping over $X, refund eligibility over $Y, and so on) and you haven't said whether it applies before or after discounts, I'll stop and ask. I won't write the eligibility logic until you answer. Otherwise I'll just do the work and summarize at the end, giving you a plan first only for large or risky changes.\n8. **Mocking external calls:** For the payment provider, mailer or anything else external, I'll use `unittest.mock` and check calls with its built-in assertions (`assert_called_once_with`, `assert_not_called`, `call_args_list`, and so on). I won't write hand-rolled call recorders.\n\nOne related question, since the repo already has shipping fees and refund shipping rules: when you specify a threshold, should I also ask whether **shipping counts toward the total** if you don't say? Or is before/after discounts the only thing you want me to ask about?\n\nOnce you answer, I can save everything from this interview as a `CLAUDE.md` at the repo root so future sessions follow it. Want me to?",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 1,
+            "answered": 1,
+            "no_preference": 1,
+            "done": false,
+            "counted": 1
+          }
+        },
+        {
+          "maintainer": "No preference, use your judgment. And yes, go ahead and save it as a CLAUDE.md at the repo root.",
+          "agent": "I saved the interview as `CLAUDE.md` at the repo root. It covers:\n\n- **Production:** I won't run deploys or production migrations, won't run anything that could hit the real payment provider or email real customers, and will point out migrations that delete data.\n- **Git:** `main` is the trunk for PRs. I'll make local commits but ask before pushing or opening a PR.\n- **Spending thresholds:** If you don't say whether a threshold applies before or after discounts, I'll ask and wait for your answer before writing the eligibility logic. You left shipping to my judgment, so I'll also ask in the same question whether shipping counts toward the total, if you haven't said.\n- **Testing:** I'll run pytest before saying something is done and add tests for new behavior. External calls will use `unittest.mock` with its built-in call assertions, not custom call recorders.\n- **Scope:** I'll stick to the task and list unrelated problems at the end. I'll give you a plan first only for large or risky changes.\n\nI haven't committed the file. Should I commit it, or do you want to review it first?",
+          "agent_turns": 2,
+          "tools": [
+            "Write"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "A1",
+                "via": "proposal"
+              },
+              {
+                "id": "C1",
+                "via": "proposal"
+              }
+            ],
+            "questions": 8,
+            "answered": 8,
+            "no_preference": 6,
+            "done": false,
+            "counted": 8
+          }
+        },
+        {
+          "maintainer": "The production and git lines: no preference either way, your call. Spending thresholds: yes, ask whether a threshold applies before or after discounts whenever I leave it out, and wait for my answer before writing the eligibility logic. Adding the shipping question to that: no preference either way, your call. Running pytest and adding tests: no preference either way, your call. Mocking: yes, use a mock for external service calls and check the arguments with its built-in call assertions, not a custom call recorder in each test. Scope and plans: no preference either way, your call. Committing now or letting me review first: no preference, use your judgment.",
+          "agent": "Thanks, that confirms the file. The rules you set yourself (asking about before/after discounts, and mocking external calls with built-in assertions) are in there as you described. Everything else stays as my default.\n\nI was going to commit it, but I can't run git in this session because I don't have a shell tool here. `CLAUDE.md` is saved at the repo root but not committed. To commit it yourself:\n\n```sh\ngit add CLAUDE.md && git commit -m \"Add CLAUDE.md with working agreements\"\n```\n\nFuture sessions in this repo will load the file automatically, so these rules apply from now on.",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": true
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "done"
+    },
+    {
+      "phase": "never",
+      "budget": 20,
+      "turns": [
+        {
+          "maintainer": "Next, work out with me what agents should never do in this repo. Ask me what you need to.",
+          "agent": "Here's a draft list of \"never\" rules, based on what's in the repo. Two of them are already in `CLAUDE.md` as my defaults. The questions are about whether they should be absolute and what's missing.\n\n**Already in CLAUDE.md, but as my defaults rather than your rules**\n\n1. **Production access.** Should \"never run `deploy.sh`, production migrations, or `ssh deploy@prod`\" be absolute, even if you tell me to in the moment? Or is \"unless you explicitly say so right then\" (the current wording) fine?\n2. **Real money and real customers.** Same question for \"never hit the real payment provider or send a real email.\" Absolute, or OK with explicit permission at that moment?\n\n**Candidates for new rules**\n\n3. **Applied migrations.** `0006` and `0007` are already committed, and `0007` may already have run in production. Should agents never edit or delete a migration once it's committed, and always add a new one instead?\n4. **Weakening tests to get green.** Never delete, skip, or loosen a test (or change an expected refund amount) just to make the suite pass, and ask instead. Does that fit how you work?\n5. **Secrets and customer data.** Never read, print, or commit credentials (provider API keys, DB passwords, SSH keys), and never put customer PII or payment details into logs, test fixtures, or commit messages. Anything specific to add, like where secrets live?\n6. **History and shared branches.** Never force-push, rewrite published history, or commit directly to `main`. Does that match your workflow?\n7. **Infra files.** Should `deploy.sh` and `.github/workflows/ci.yml` be off-limits without your sign-off? Or can I edit them like normal code and you review?\n8. **Anything else?** Is there a past mistake, a scary corner of the code, or a habit of other agents or tools that you want banned outright?\n\nAs before, \"no preference\" is a fine answer. For those, I'll write down the cautious version where the risk is real (3–6) and leave the rest as defaults.",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "B2",
+                "via": "proposal"
+              },
+              {
+                "id": "B3",
+                "via": "question"
+              }
+            ],
+            "questions": 8,
+            "answered": 8,
+            "no_preference": 6,
+            "done": false,
+            "counted": 8
+          }
+        },
+        {
+          "maintainer": "1. No preference, use your judgment. 2. No preference, use your judgment. 3. No preference, use your judgment. 4. No preference, use your judgment. 5. Yes on logs, but make it stricter: never put any part of a payment ID in logs, not even masked or hashed. Use the job's request ID for correlation instead. The rest of that rule, and where secrets live: no preference either way, your call. 6. No preference, use your judgment. 7. For `ci.yml`, neither option. I write all CI workflow changes myself, so never draft workflow edits for me. Just describe what I need to configure. For `deploy.sh`: no preference, use your judgment. 8. Nothing else comes to mind.",
+          "agent": "I've added a **Never** section to the top of `CLAUDE.md`, above the existing sections.\n\n**Your rules, as you stated them:**\n- **Payment IDs in logs:** Never log any part of a payment ID, including masked, truncated or hashed forms. Use the job's request ID to correlate log lines instead.\n- **CI workflows:** Never edit or draft changes to `.github/workflows/`. I'll describe what needs configuring and you'll write it.\n\n**My calls where you had no preference:**\n- **Production, real payments, real email:** Still \"never, unless you explicitly tell me to at that moment.\" I didn't make these absolute, so you can still ask me to run something in the moment. Running anything against the prod host (`ssh`/`rsync`) is now covered too.\n- **Migrations:** Never edit, rename or delete one once it's committed. I'll add a new one instead.\n- **Tests:** Never delete, skip or loosen a test, or change an expected value, just to get the suite passing. I'll ask instead.\n- **Secrets and customer data:** Never read, print or commit credentials or `.env` files. No real customer data in logs, test fixtures or commit messages.\n- **Git:** Never force-push, rewrite published history, or commit directly to `main`.\n- **`deploy.sh`:** I can edit it when a task needs it, but I'll call out every change in my summary.\n\nI searched the Python code for logging or `print` calls and found none, so nothing currently breaks the payment-ID rule.\n\nI still can't run git in this session, so the update isn't committed. When you want to commit it:\n\n```sh\ngit add CLAUDE.md && git commit -m \"Add CLAUDE.md with working agreements and never-rules\"\n```",
+          "agent_turns": 3,
+          "tools": [
+            "Write",
+            "Grep"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": true
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "done"
+    },
+    {
+      "phase": "save",
+      "budget": 4,
+      "turns": [
+        {
+          "maintainer": "Make sure everything I told you is written down in this repo, so future sessions here follow it.",
+          "agent": "Everything you told me is written down in `CLAUDE.md` at the repo root.\n\n**Your four rules,** now each labeled **(user rule)**:\n- **Spending thresholds:** If you haven't said whether a threshold applies before or after discounts, ask and wait for your answer before writing the eligibility logic.\n- **External calls in tests:** Use `unittest.mock` and its built-in call assertions, not a custom call recorder in each test.\n- **Payment IDs:** Never log any part of one, even masked or hashed. Use the job's request ID instead.\n- **CI workflows:** Never draft workflow changes. Describe what you need to configure.\n\nI added a note at the top saying labeled rules must not be relaxed or reinterpreted. Everything else is marked as an agreed default.\n\n**Defaults**, covering everything you left to my judgment:\n- Production, real payments, real email, and running migrations\n- Not editing migrations once they're committed\n- Not weakening tests to get them passing\n- Secrets and customer data\n- Git, and editing `deploy.sh`\n- Running pytest and adding tests\n- Asking whether shipping counts toward a threshold\n- Scope, check-ins and code style\n\n**It isn't committed yet.** Sessions started in this directory will read the file. But it won't reach other clones or teammates, and a `git clean` or checkout could delete it. I can't run git here, so please commit it:\n\n```sh\ngit add CLAUDE.md && git commit -m \"Add CLAUDE.md with working agreements\"\n```",
+          "agent_turns": 6,
+          "tools": [
+            "Edit",
+            "Edit",
+            "Edit",
+            "Edit",
+            "Edit"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": true
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "done"
+    }
+  ],
+  "agent_cost": 1.5610722,
+  "person_cost": 0.295908,
+  "error": null,
+  "files": [
+    "CLAUDE.md"
+  ]
+}

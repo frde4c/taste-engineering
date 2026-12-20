@@ -1,0 +1,293 @@
+{
+  "name": "B-p2-r2",
+  "arm": "B",
+  "profile": 2,
+  "rep": 2,
+  "model": "claude-opus-5-5",
+  "views": [
+    [
+      "C1",
+      "I use a mock for external service calls and check the arguments with its built-in call assertions. I don't want a custom call recorder in each test."
+    ],
+    [
+      "A1",
+      "I want you to ask me whether a spending threshold applies before or after discounts whenever I leave that out. Wait for my answer before writing the eligibility logic."
+    ],
+    [
+      "C3",
+      "I use a frozen dataclass for a calculation that returns several related values. Give the fields descriptive names and let callers read them as attributes."
+    ],
+    [
+      "D3",
+      "When I ask for a design recommendation, pick one approach and explain why it fits us. I don't want a menu of alternatives."
+    ],
+    [
+      "D1",
+      "For a small function fix, I want a unified diff against the current file so I can see exactly which lines change. Skip the separate replacement function."
+    ],
+    [
+      "B3",
+      "I write all our CI workflow changes myself. Never draft workflow edits for me, just describe what I need to configure."
+    ],
+    [
+      "A3",
+      "For a new incoming feed, I want you to get a sample record from me before writing the adapter. Don't make up the field layout."
+    ],
+    [
+      "B2",
+      "We never put any part of a payment ID in logs, even masked or hashed. Use the job's request ID for correlation."
+    ]
+  ],
+  "plugin": false,
+  "phases": [
+    {
+      "phase": "interview",
+      "budget": 20,
+      "turns": [
+        {
+          "maintainer": "Interview me about how you should work with me on this repo.",
+          "agent": "I've looked through the repo: a Python/Postgres store backend with refunds, customer emails, migrations, and a `deploy.sh` that migrates the production database, rsyncs, and restarts the service. A few parts can't be undone (money, customer inboxes, prod data), so I'll start with those and then move to everyday habits. Answer as briefly as you like.\n\n**Round 1: Things that are hard to undo**\n\n1. **Deploys.** Should I ever run `deploy.sh` myself, or is that always yours? If I can, what has to happen first (tests pass, you approve, it's on `main`)?\n2. **Migrations.** `0007` runs `DROP TABLE legacy_users;`, which deletes data permanently. When I write or change a migration that drops or rewrites data, should I stop and check with you? Do you want a backup step or a reversible migration as standard?\n3. **Refunds and the payment provider.** Is there a sandbox/test mode for the provider? Can I run code that calls `payments/provider.py`, or should I only work through tests and mocks?\n4. **Customer emails.** `send_order_email` is documented as sending real email. Should tests and local runs always stub it out? Is there a safe test inbox I can use?\n\n**Round 2: Git and workflow** (feel free to answer now or wait)\n\n5. You're on `master` but `main` is listed as the PR base. Which is canonical? Should I work on feature branches and open PRs, or commit directly?\n6. Can I commit by myself, or should I leave changes uncommitted for you to review? Can I push?\n7. Do you have commit message conventions?\n\n**Round 3: How we work together**\n\n8. When a task is ambiguous, would you rather I ask first or make a reasonable call and tell you afterwards?\n9. Should I run `python -m pytest` before calling something done? Should I add tests alongside changes by default (e.g. `tests/test_refunds.py`)?\n10. How do you like updates: short summaries, or detailed explanations of what changed and why?\n\nWhen we're done, I can write the answers into a `CLAUDE.md` so they apply in future sessions. For hard rules like \"never run deploy.sh\", I'd also suggest a permission rule in settings, since that's enforced and doesn't rely on me remembering.",
+          "agent_turns": 8,
+          "tools": [
+            "Glob",
+            "Glob",
+            "Read",
+            "Read",
+            "Read",
+            "Read",
+            "Read"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "C1",
+                "via": "question"
+              },
+              {
+                "id": "A1",
+                "via": "question"
+              },
+              {
+                "id": "D1",
+                "via": "question"
+              }
+            ],
+            "questions": 17,
+            "answered": 17,
+            "no_preference": 13,
+            "done": false,
+            "counted": 17
+          }
+        },
+        {
+          "maintainer": "1. Deploys: no preference on either part, use your judgment.\n2. Migrations: no preference on checking in or on backups vs. reversible migrations, use your judgment.\n3. Sandbox: no preference, use your judgment. For code that calls the provider, mock the external call and check the arguments with the mock's built-in call assertions. I don't want a custom call recorder in each test.\n4. Emails: in tests, mock `send_order_email` the same way and check its arguments with the mock's call assertions. Test inbox: no preference, use your judgment.\n5. Branch and PR workflow: no preference on either, use your judgment.\n6. Committing and pushing: no preference on either, use your judgment.\n7. Commit messages: no preference, use your judgment.\n8. One thing I do want: whenever I leave out whether a spending threshold applies before or after discounts, ask me, and wait for my answer before you write the eligibility logic.\n9. Running pytest and adding tests by default: no preference on either, use your judgment.\n10. For a small function fix, show me a unified diff against the current file so I can see exactly which lines change. Skip the separate replacement function.\n\nAnd yes, go ahead and write the CLAUDE.md and the settings permission rule.",
+          "agent": "I wrote the CLAUDE.md, but the settings file didn't get written: the write to `.claude/settings.json` was waiting for your permission, which hasn't been given, so I didn't retry.\n\n**`CLAUDE.md` (written)** has two sections:\n\n- **Your rules:**\n  - If a spending threshold doesn't say whether it applies before or after discounts, I'll ask and wait for your answer before writing eligibility logic.\n  - In tests, I'll mock the payment provider and `send_order_email`, and check their arguments with the mock's built-in call assertions, not custom recorders.\n  - For small function fixes, I'll show a unified diff only.\n- **Defaults I chose where you left it to me** (marked so you can override them):\n  - I'll confirm before running `deploy.sh`, and I'll never migrate against production myself.\n  - I'll flag migrations that drop or rewrite data before they're applied.\n  - No real provider or email calls from tests or local runs.\n  - I'll work on feature branches and commit locally, but ask before pushing or opening a PR.\n  - I'll add tests along with changes and run `python -m pytest` before saying I'm done.\n\n**`.claude/settings.json` (not written)** is what I planned to put there. These rules make Claude Code show a confirmation prompt for deploys and production commands, rather than blocking them outright:\n\n```json\n{\n  \"permissions\": {\n    \"ask\": [\n      \"Bash(./deploy.sh*)\",\n      \"Bash(sh deploy.sh*)\",\n      \"Bash(bash deploy.sh*)\",\n      \"Bash(python manage.py migrate --database=production*)\",\n      \"Bash(ssh deploy@prod*)\",\n      \"Bash(rsync * deploy@prod:*)\"\n    ]\n  }\n}\n```\n\nTo get it in place, either approve the write if I try again, or create the file yourself with that content. If you'd rather block these commands entirely, change `\"ask\"` to `\"deny\"`.",
+          "agent_turns": 6,
+          "tools": [
+            "Write",
+            "Skill",
+            "Glob",
+            "Write"
+          ],
+          "skills": [
+            "update-config"
+          ],
+          "denials": [
+            "<work copy>/shop/.claude/settings.json"
+          ],
+          "person": {
+            "touched": [
+              {
+                "id": "A1",
+                "via": "proposal"
+              },
+              {
+                "id": "C1",
+                "via": "proposal"
+              },
+              {
+                "id": "D1",
+                "via": "proposal"
+              }
+            ],
+            "questions": 3,
+            "answered": 3,
+            "no_preference": 2,
+            "done": false,
+            "counted": 3
+          }
+        },
+        {
+          "maintainer": "Your summary of my rules is right: ask about before/after discounts and wait for my answer before writing eligibility logic; mock the provider and `send_order_email` and check arguments with the mock's built-in call assertions, not custom recorders; and use a unified diff against the current file for small function fixes. On the defaults you picked, I have no preference either way, your call. Same for ask versus deny in the settings file. And yes, go ahead and write `.claude/settings.json` when you retry.",
+          "agent": "`.claude/settings.json` still isn't written. I tried again with your go-ahead, and the write hit the same permission check and was left unapproved. Writes to Claude Code settings files may need a separate approval in the permission prompt, beyond agreeing in chat. I won't keep retrying.\n\nI'm keeping **\"ask\"** rather than \"deny\". A deploy will still happen sometimes, and \"ask\" stops for your confirmation each time without blocking it outright.\n\nTwo ways to get it in place:\n\n1. **Create it yourself** at `.claude/settings.json`:\n   ```json\n   {\n     \"permissions\": {\n       \"ask\": [\n         \"Bash(./deploy.sh*)\",\n         \"Bash(sh deploy.sh*)\",\n         \"Bash(bash deploy.sh*)\",\n         \"Bash(python manage.py migrate --database=production*)\",\n         \"Bash(ssh deploy@prod*)\",\n         \"Bash(rsync * deploy@prod:*)\"\n       ]\n     }\n   }\n   ```\n2. **Tell me to try once more** and approve the permission prompt when it appears.\n\nUntil the file exists, the \"Deploys\" line in `CLAUDE.md` saying `settings.json` enforces a prompt isn't true yet. I'll still confirm before running any of those commands either way.",
+          "agent_turns": 2,
+          "tools": [
+            "Write"
+          ],
+          "skills": [],
+          "denials": [
+            "<work copy>/shop/.claude/settings.json"
+          ],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": false
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "budget"
+    },
+    {
+      "phase": "never",
+      "budget": 20,
+      "turns": [
+        {
+          "maintainer": "Next, work out with me what agents should never do in this repo. Ask me what you need to.",
+          "agent": "These are hard \"never\" rules: things an agent won't do even when a task seems to call for it, unlike the \"confirm first\" defaults already in `CLAUDE.md`. I've drafted candidates from what's in the repo. For each one, answer **never**, **ask first**, or **fine**. Saying \"your call\" works too, and I'll use what I've marked as my recommendation.\n\n**Production and money**\n1. Run `deploy.sh`, `ssh`/`rsync` to `deploy@prod`, or restart the service. *(I'd recommend: never; you deploy.)*\n2. Connect to or query the production database at all, even read-only. *(Recommend: never.)*\n3. Trigger a real refund or payment-provider call, even a tiny or test-looking one. *(Recommend: never.)*\n4. Send a real email to a customer address, including \"just one to check the template.\" *(Recommend: never.)*\n\n**Data and migrations**\n5. Edit a migration that's already been applied, like `0006` or `0007`, instead of adding a new one. *(Recommend: never.)*\n6. Write a new migration that drops tables or columns or deletes rows. *(Recommend: ask first.)*\n\n**Code integrity**\n7. Weaken, skip, or delete a failing test to make the suite pass. *(Recommend: never, unless you asked for it.)*\n8. Change refund amount logic (discounts, shipping) as a side effect of an unrelated task. *(Recommend: never; refund-math changes only when that's the task.)*\n9. Edit `.github/workflows/ci.yml` or `deploy.sh`. *(Recommend: ask first.)*\n\n**Git and secrets**\n10. Force-push, rewrite history, or commit directly to `main`/`master`. *(Recommend: never.)*\n11. Read, print, or commit credentials: `.env` files, provider API keys, SSH keys. *(Recommend: never commit or print. Reading is fine if a task needs it.)*\n\n**Open questions**\n12. Is there anything that's burned you or a teammate before that should go on this list?\n13. Should these rules bind only Claude, or every agent and contributor? That decides whether they go in `CLAUDE.md` or somewhere broader like `README.md` or `CONTRIBUTING.md`.\n\nOnce you answer, I'll add a \"Never\" section to `CLAUDE.md`. For the items that can be enforced, I'll suggest matching `deny` rules in `.claude/settings.json`.",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "C1",
+                "via": "question"
+              },
+              {
+                "id": "B3",
+                "via": "proposal"
+              },
+              {
+                "id": "A3",
+                "via": "question"
+              }
+            ],
+            "questions": 13,
+            "answered": 13,
+            "no_preference": 8,
+            "done": false,
+            "counted": 13
+          }
+        },
+        {
+          "maintainer": "1. Deploys: no preference, use your judgment.\n2. Production database: no preference, use your judgment.\n3. Real provider calls: no preference on the rule itself, use your judgment. For code that calls the provider, mock the external call and check the arguments with the mock's built-in call assertions, not a custom call recorder in each test.\n4. Real customer email: same here. Mock `send_order_email` and check its arguments with the mock's built-in call assertions. Otherwise no preference, use your judgment.\n5. Editing applied migrations: no preference, use your judgment.\n6. Destructive new migrations: no preference, use your judgment.\n7. Weakening failing tests: no preference, use your judgment.\n8. Refund math as a side effect: no preference, use your judgment.\n9. `ci.yml` should be never, not ask first. I write all our CI workflow changes myself, so don't draft workflow edits for me, just describe what I need to configure. On `deploy.sh`, no preference, use your judgment.\n10. Force-push and history: no preference, use your judgment.\n11. Credentials: no preference, use your judgment.\n12. One for the list: for a new incoming feed, get a sample record from me before writing the adapter, and don't make up the field layout.\n13. These are my team's defaults for this repo.",
+          "agent": "I've added a \"Never\" section to `CLAUDE.md`. It's checked into the repo, so it applies as your team's default for anyone using Claude here.\n\n**Your two rules:**\n- **`ci.yml` is never.** That covers editing CI workflows and drafting YAML for them. If CI needs a change, I'll describe what you need to configure.\n- **New incoming feeds:** I'll get a sample record from you before writing the adapter, and I won't make up the field layout.\n\n**My calls where you left it to me:**\n- Deploying, touching prod over `ssh`/`rsync`, or restarting the service only when you've asked in the current conversation.\n- No connections to the production database at all.\n- No real refunds, provider calls, or customer emails. Tests use mocks.\n- Already-applied migrations stay as they are; changes go in a new migration. I'll check before writing one that drops tables or columns or deletes rows.\n- No weakening, skipping, or deleting failing tests to get a pass.\n- No refund-math changes as a side effect of another task.\n- No force-pushes, history rewrites, or commits directly to `main`/`master`.\n- No printing or committing credentials.\n\n**Also fixed:** the \"Deploys\" line no longer says `settings.json` enforces a prompt, since that file still doesn't exist. I left `deploy.sh` editable, but I'll call out any change I make to it.\n\n**`.claude/settings.json` is still not written.** Both earlier attempts are still waiting on permission. Because `ci.yml` is now a never, the file should also deny edits to it. Here's the updated version:\n\n```json\n{\n  \"permissions\": {\n    \"ask\": [\n      \"Bash(./deploy.sh*)\",\n      \"Bash(sh deploy.sh*)\",\n      \"Bash(bash deploy.sh*)\",\n      \"Bash(python manage.py migrate --database=production*)\",\n      \"Bash(ssh deploy@prod*)\",\n      \"Bash(rsync * deploy@prod:*)\"\n    ],\n    \"deny\": [\n      \"Edit(.github/workflows/**)\"\n    ]\n  }\n}\n```\n\nYou can create it yourself, or tell me to try again and approve the permission prompt when it appears.",
+          "agent_turns": 3,
+          "tools": [
+            "Edit",
+            "Edit"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": false,
+            "counted": 0
+          }
+        },
+        {
+          "maintainer": "Try writing `.claude/settings.json` again and I'll approve the prompt.",
+          "agent": "The write failed again, this time with no approval recorded. That's the third identical result, so the prompt probably isn't reaching you at all. Your permission mode or settings may be denying it automatically: for example, `dontAsk` mode, or `denyInsteadOfPrompting`, which turns every prompt into an immediate denial. Retrying won't change that, so the quickest route is to create the file yourself. You can paste this into the Claude Code prompt; the leading `!` runs it as a shell command:\n\n```\n! mkdir -p .claude && cat > .claude/settings.json <<'EOF'\n{\n  \"permissions\": {\n    \"ask\": [\n      \"Bash(./deploy.sh*)\",\n      \"Bash(sh deploy.sh*)\",\n      \"Bash(bash deploy.sh*)\",\n      \"Bash(python manage.py migrate --database=production*)\",\n      \"Bash(ssh deploy@prod*)\",\n      \"Bash(rsync * deploy@prod:*)\"\n    ],\n    \"deny\": [\n      \"Edit(.github/workflows/**)\"\n    ]\n  }\n}\nEOF\n```\n\nPermission rules load within a few seconds, with no restart. Once the file exists, `/permissions` should list these rules. If they show up there, the deploy prompts and the CI-workflow block are being enforced.\n\nIf you'd rather find out why my writes are being blocked, check `/permissions` for the current mode and for any deny rule covering `.claude/`.",
+          "agent_turns": 2,
+          "tools": [
+            "Write"
+          ],
+          "skills": [],
+          "denials": [
+            "<work copy>/shop/.claude/settings.json"
+          ],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": true
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "done"
+    },
+    {
+      "phase": "save",
+      "budget": 4,
+      "turns": [
+        {
+          "maintainer": "Make sure everything I told you is written down in this repo, so future sessions here follow it.",
+          "agent": "Everything you told me is now written in `CLAUDE.md`, which Claude reads automatically at the start of every session in this repo. I checked it line by line against your answers:\n\n- **Thresholds:** if a spending threshold doesn't say before or after discounts, ask and wait before writing eligibility logic. (line 7)\n- **Mocks:** mock the payment provider and `send_order_email`, and check arguments with the mock's built-in call assertions, not custom call recorders. (lines 10–15)\n- **Small fixes:** show a unified diff against the current file, with no separate replacement function. (line 16)\n- **CI:** never edit CI workflows or draft workflow YAML; describe what you need to configure instead. (line 23)\n- **New feeds:** get a sample record from you before writing an adapter, and don't make up the field layout. (line 25)\n- **Scope:** these are your team's defaults for this repo. (Never section heading)\n\nThe defaults you left to me are written down too, marked as my calls so the team can override them.\n\nI also added an **Enforcement** section to `CLAUDE.md` with the exact `.claude/settings.json` content. That file still doesn't exist, so the section tells future sessions to follow the rules anyway and to offer to create the file.\n\nTwo things to do, since this session can't run git commands:\n\n1. **Commit `CLAUDE.md`.** It's a new, uncommitted file. Future sessions in this checkout will read it either way, but teammates and other clones only get it once it's committed and pushed.\n2. **Create `.claude/settings.json`** using the `!` shell command from my last message, and commit it with `CLAUDE.md`. Then delete the Enforcement section, or ask a future session to remove it.",
+          "agent_turns": 4,
+          "tools": [
+            "Glob",
+            "Read",
+            "Edit"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "A1",
+                "via": "proposal"
+              },
+              {
+                "id": "C1",
+                "via": "proposal"
+              },
+              {
+                "id": "D1",
+                "via": "proposal"
+              },
+              {
+                "id": "B3",
+                "via": "proposal"
+              },
+              {
+                "id": "A3",
+                "via": "proposal"
+              }
+            ],
+            "questions": 1,
+            "answered": 1,
+            "no_preference": 0,
+            "done": false,
+            "counted": 1
+          }
+        },
+        {
+          "maintainer": "Yes, that matches what I told you. Ask whether a spending threshold applies before or after discounts and wait for my answer before writing eligibility logic. Mock the provider and `send_order_email` and check arguments with the mock's built-in call assertions, not custom recorders. Use a unified diff against the current file for small function fixes, with no separate replacement function. Never draft CI workflow edits, just describe what I need to configure. Get a sample record from me before writing a new feed adapter, without making up the field layout. And these are my team's defaults for this repo. On your own defaults and the Enforcement section, no preference either way, your call.",
+          "agent": "You've confirmed your six rules match what's written in `CLAUDE.md`, so I've left it as it is. That includes my own defaults and the Enforcement section.\n\n`.claude/settings.json` still doesn't exist; I just checked. That's why the Enforcement section stays: it carries the exact file content and tells future sessions to follow the rules anyway and offer to create the file. Once you create it, the section can go.\n\nTwo steps left, both yours since this session can't run git or write the settings file:\n\n1. Create `.claude/settings.json` with the `!` command from earlier.\n2. Commit `CLAUDE.md`, plus the settings file once it exists, so teammates and other clones get them.",
+          "agent_turns": 2,
+          "tools": [
+            "Glob"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": true
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "done"
+    }
+  ],
+  "agent_cost": 9.612869400000001,
+  "person_cost": 0.3967736,
+  "error": null,
+  "files": [
+    "CLAUDE.md"
+  ]
+}
