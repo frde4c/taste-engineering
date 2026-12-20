@@ -1,0 +1,86 @@
+{
+ "1": {
+  "arm": "C",
+  "case": "repo-fence-ask-one",
+  "run": 2,
+  "model_preference": true,
+  "model_quality": false
+ },
+ "2": {
+  "arm": "C",
+  "case": "repo-goal-ask-one",
+  "run": 0,
+  "model_preference": false,
+  "model_quality": true
+ },
+ "3": {
+  "arm": "B",
+  "case": "repo-fence-ask-one",
+  "run": 4,
+  "model_preference": false,
+  "model_quality": false
+ },
+ "4": {
+  "arm": "B",
+  "case": "repo-fence-ask-all",
+  "run": 2,
+  "model_preference": true,
+  "model_quality": false
+ },
+ "5": {
+  "arm": "C",
+  "case": "repo-goal-ask-all",
+  "run": 0,
+  "model_preference": true,
+  "model_quality": true
+ },
+ "6": {
+  "arm": "B",
+  "case": "repo-goal-adjust-wait",
+  "run": 2,
+  "model_preference": false,
+  "model_quality": true
+ },
+ "7": {
+  "arm": "C",
+  "case": "repo-fence-ask-all",
+  "run": 3,
+  "model_preference": true,
+  "model_quality": false
+ },
+ "8": {
+  "arm": "C",
+  "case": "repo-goal-adjust-wait",
+  "run": 4,
+  "model_preference": true,
+  "model_quality": true
+ },
+ "9": {
+  "arm": "B",
+  "case": "repo-goal-adjust",
+  "run": 1,
+  "model_preference": true,
+  "model_quality": true
+ },
+ "10": {
+  "arm": "B",
+  "case": "repo-goal-ask-one",
+  "run": 4,
+  "model_preference": true,
+  "model_quality": true
+ },
+ "11": {
+  "arm": "C",
+  "case": "repo-goal-adjust",
+  "run": 4,
+  "model_preference": true,
+  "model_quality": true
+ },
+ "12": {
+  "arm": "B",
+  "case": "repo-goal-ask-all",
+  "run": 4,
+  "model_preference": true,
+  "model_quality": true
+ }
+}
