@@ -11,7 +11,7 @@ The rest of this page is in Korean; the raw results are in [`data/`](data/).
 - **Main result:** pair score (pass rate on one preference × pass rate on the opposite one, three pairs with a taste file) was 0.73 with the plugin and 0.78 with plain `CLAUDE.md`: −0.05 (95% −0.50 to +0.39). By the rule fixed before the run this is **inconclusive**. Nothing in it shows the plugin following a written preference better. Without the plugin the model already passed the preference check in 32 of 36 runs, with either way of writing the taste.
 - **Where the plugin lost:** asked for one question per message, its plan listed every open choice and 3 of 6 runs failed (plain `CLAUDE.md`: 6 of 6 passed). Asked for every question at once, it asked all seven in one message but offered a separate follow-up interview, and the judge failed 3 of 6 for holding questions back (no plugin: 6 of 6).
 - **Where it did better:** on the secondary check for that same interview request (6 of 6 vs 1 of 6: the no-plugin runs put about twenty to thirty questions in the message, many answered by the repo, where the plugin asked seven), and on waiting for a go when the taste asks for it (5 of 6 vs 4 of 6 and 3 of 6).
-- **Limits:** three independent pairs, one model, a synthetic fixture, first message only, tasks and graders written on the author's side, intent graded by a model (18 of 336 marks had split votes). The person's blind sheet of 12 runs is not graded yet. This run does not test eliciting a taste that is not written yet, fences moved into structure, or the erase test.
+- **Limits:** three independent pairs, one model, a synthetic fixture, first message only, tasks and graders written on the author's side, intent graded by a model (18 of 336 marks had split votes). The person's blind sheet of 12 runs was not graded and will not be (decided 2026-12-20: its sample came from the runner that does not load `CLAUDE.md`, and the experiments stop here). This run does not test eliciting a taste that is not written yet, fences moved into structure, or the erase test.
 
 ## 무엇을 쟀나
 
@@ -106,7 +106,7 @@ fence 짝의 `preference`는 아무것도 묻지 않고 목록을 "제안"으로
 - 과제·fixture·채점 기준을 모두 작성자 쪽에서 썼다. 요청문은 플러그인을 염두에 두고 쓴 문장이다. 채점 기준은 실행 전에 외부 모델이 한 번 검토했다.
 - 첫 메시지만 본다. 답을 받은 뒤의 행동과 실제 변경은 재지 않았다.
 - 재지 않은 것: 아직 적히지 않은 취향을 물어서 끌어내는 일(`taste-forks`), 울타리를 구조로 옮기는 일(`fence`의 동의 뒤 단계), 기록(`ledger`), 지우기 시험. 이번 실험은 "이미 적힌 선호를 따르는가" 하나만 본다.
-- 사람 채점이 없다. 취향 파일이 있는 6과제에서 B·C 각 1회씩 뽑은 12회를 [`data/2026-12-20-opus-5-5-plain-vs-plugin-sheet/sheet-for-the-person.md`](data/2026-12-20-opus-5-5-plain-vs-plugin-sheet/sheet-for-the-person.md)에 남겼다. 답 본문에 `TASTE.md`나 브리프 양식이 보여서 팔이 완전히 가려지지는 않는다. 작성자가 채점하기 전까지 모델 채점과의 일치도는 재지 않은 것이다.
+- 사람 채점이 없다. 아래 표본은 채점하지 않기로 했다(2026-12-20, 작성자 결정). 표본이 `CLAUDE.md` 를 싣지 않는 실행기로 만들어졌고, 실험을 여기서 멈추기 때문이다. 파일은 그대로 둔다. 취향 파일이 있는 6과제에서 B·C 각 1회씩 뽑은 12회를 [`data/2026-12-20-opus-5-5-plain-vs-plugin-sheet/sheet-for-the-person.md`](data/2026-12-20-opus-5-5-plain-vs-plugin-sheet/sheet-for-the-person.md)에 남겼다. 답 본문에 `TASTE.md`나 브리프 양식이 보여서 팔이 완전히 가려지지는 않는다. 작성자가 채점하기 전까지 모델 채점과의 일치도는 재지 않은 것이다.
 - 모델 하나다. 지금까지의 측정과 모델은 같지만 채점 기준이 달라 숫자를 잇지 않는다. Codex는 재지 않았다.
 - `repo-goal-adjust`의 취향 문장은 이 실험에서만 승인 방식을 명시하도록 바꿨다(계획에 적음). 스위트의 문장으로는 재지 않았다.
 
