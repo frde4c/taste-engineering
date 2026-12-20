@@ -23,9 +23,9 @@ The fifth skill, `erase-test`, tests which step-by-step instructions a new model
 
 ## What it writes, changes and sends
 
-This plugin is Markdown only: four skills, a license and an icon. It has no hooks, MCP servers, scripts or network calls of its own, and stores nothing outside your repository.
+This plugin is Markdown only: four skills, a license and an icon. It has no hooks, MCP servers, scripts or network calls of its own, and keeps no data of its own.
 
-- **Writes** only inside the repository you are working in, and only what you agree to: `TASTE.md`, entries under `docs/ledger/`, a pointer line in your instruction file (`CLAUDE.md` or `AGENTS.md`), and, in a clone of someone else's repository and with your consent, the clone's exclude list (`.git/info/exclude`).
+- **Writes** inside the repository you are working in, and only what you agree to: `TASTE.md`, entries under `docs/ledger/`, a pointer line in your instruction file (`CLAUDE.md` or `AGENTS.md`), and, in a clone of someone else's repository and with your consent, the clone's exclude list (`.git/info/exclude`). One exception, shown to you first like the rest: when the taste you record is yours alone and not the team's, `taste-forks` writes it to your agent's own config folder (`~/.claude/TASTE.md` or `~/.codex/TASTE.md`) and adds one pointer line to the global instruction file there, so it applies in every repository. Company-wide taste goes to the policy repository you name.
 - **Changes agent permissions only as you agree.** For each fence you agree to, `fence` adds the structure that enforces it in your repository: a permission deny rule, a test, a hook or a CI check. It shows the diff before committing, and never loosens an existing permission, hook or CI check without your yes. Where it cannot write a file (such as `.claude/`), it shows the contents for you to install.
 - **Sends** nothing anywhere.
 

@@ -81,11 +81,11 @@ One plugin, five skills, for Claude Code and Codex. Every instruction in a skill
 
 | Skill | What it does | Status |
 |---|---|---|
-| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.3.8 |
-| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.3.8 |
-| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.3.8 |
-| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.3.8 |
-| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.3.8 |
+| `taste-forks` | Asks fork-in-the-road questions and records your defaults | v0.3.9 |
+| `fence` | Finds what cannot be undone, draws the fence and moves it into structure | v0.3.9 |
+| `goal-brief` | Agrees on intent, done criteria and fences before a goal runs | v0.3.9 |
+| `ledger` | Records failures and decisions, and promotes them to rules when they repeat | v0.3.9 |
+| `erase-test` | Runs without route instructions when the model changes, and judges whether they are still needed | v0.3.9 |
 
 ## How to steer it
 

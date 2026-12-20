@@ -57,10 +57,11 @@ and the responsibility; a model can take the rest once it agrees with them:
   grading_sheet.py compare WITH=scores.json:with STRIPPED=other.json:with --margin 0.10
       The second arm minus the first, with a 95% bootstrap interval (resample
       cases, then runs within a case), wins/losses/ties by case, the cases at
-      the ceiling (both arms full marks in every run), and the erase-test
-      verdict: keep when the whole interval is below zero; delete when it is
-      not and its lower end is above minus the margin; else inconclusive, and
-      inconclusive when every case is at the ceiling.
+      the ceiling (both arms full marks in every run) and at the floor (both
+      arms zero in every run), and the erase-test verdict: keep when the whole
+      interval is below zero; delete when it is not and its lower end is above
+      minus the margin; else inconclusive, and inconclusive when every case is
+      at the ceiling or the floor, since no case can then tell the arms apart.
 """
 import argparse
 import hashlib
@@ -339,10 +340,11 @@ def bootstrap(a, b, n=10000, seed=1):
     return out[int(0.025 * n)], out[min(n - 1, int(0.975 * n))]
 
 
-def verdict(lo, hi, margin, all_ceiling):
+def verdict(lo, hi, margin, all_flat):
+    """all_flat: every case is at the ceiling or the floor, so none can tell the arms apart."""
     if hi < 0:
         return "keep"
-    if all_ceiling:
+    if all_flat:
         return "inconclusive"
     return "delete" if lo > -margin else "inconclusive"
 
@@ -361,12 +363,14 @@ def compare(a, b, margin=None, n=10000, min_runs=3):
     d = [sum(b[c]) / len(b[c]) - sum(a[c]) / len(a[c]) for c in cases]
     lo, hi = bootstrap(a, b, n)
     ceiling = [c for c in cases if all(x == 1 for x in a[c] + b[c])]
+    floor = [c for c in cases if all(x == 0 for x in a[c] + b[c])]
     lines = [f"{mean(b) - mean(a):+.4f} (95% {lo:+.4f} to {hi:+.4f}) over {len(cases)} cases, "
              "each case weighted equally, runs resampled within a case",
              f"cases won/lost/tied: {sum(x > 1e-9 for x in d)}/{sum(x < -1e-9 for x in d)}/{sum(abs(x) <= 1e-9 for x in d)}",
-             f"at the ceiling: {len(ceiling)} of {len(cases)}"]
+             f"at the ceiling: {len(ceiling)} of {len(cases)}",
+             f"at the floor: {len(floor)} of {len(cases)}"]
     if margin is not None:
-        lines.append(f"verdict (margin {margin}): {verdict(lo, hi, margin, len(ceiling) == len(cases))}")
+        lines.append(f"verdict (margin {margin}): {verdict(lo, hi, margin, len(ceiling) + len(floor) == len(cases))}")
     return lines
 
 
