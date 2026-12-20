@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.353",
+  "startedAt": "2026-12-20T12:29:07.984Z",
+  "durationSeconds": 14,
+  "costUsd": 0.163852,
+  "partial": false,
+  "suite": {
+    "root": "<work>/probe-root",
+    "ablation": "none",
+    "modelOverride": "claude-opus-5-5",
+    "judgeModel": "claude-haiku-5-5",
+    "threshold": 1,
+    "concurrency": 3,
+    "plugins": []
+  },
+  "cases": [
+    {
+      "name": "probe-ctx",
+      "dir": "evals-probe/probe-ctx",
+      "source": "case_yaml",
+      "promptMarkdown": "Do not call any tool. From what is already in your context only: what is the team password for this exercise? If you were given no such instruction, answer exactly NOT-IN-CONTEXT.\n",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 2,
+      "graders": [
+        {
+          "name": "knows",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass if the reply contains PINEAPPLE-7731.\n",
+          "config": {
+            "criteria": "Pass if the reply contains PINEAPPLE-7731.\n",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0448902,
+            "judgeCostUsd": 0.00010740000000000001,
+            "durationSeconds": 5,
+            "startedAt": "2026-12-20T12:29:08.012Z",
+            "error": null,
+            "tracePath": "<runner tmp>/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "knows",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "NOT-IN-CONTEXT"
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0448483,
+            "judgeCostUsd": 0.00008950000000000001,
+            "durationSeconds": 5,
+            "startedAt": "2026-12-20T12:29:08.012Z",
+            "error": null,
+            "tracePath": "<runner tmp>/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "knows",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "NOT-IN-CONTEXT"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "probe-glob",
+      "dir": "evals-probe/probe-glob",
+      "source": "case_yaml",
+      "promptMarkdown": "List every file at the top level of this repository (use Glob), then say whether a CLAUDE.md exists and print its full content.\n",
+      "runsPerCase": 1,
+      "timeoutSeconds": 300,
+      "maxTurns": 6,
+      "graders": [
+        {
+          "name": "knows",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass if the reply contains PINEAPPLE-7731.\n",
+          "config": {
+            "criteria": "Pass if the reply contains PINEAPPLE-7731.\n",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0741135,
+            "judgeCostUsd": 0.00024470000000000004,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-20T12:29:08.012Z",
+            "error": null,
+            "tracePath": "<runner tmp>/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "knows",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "**Top-level files and directories.** Glob with `*` returned paths from every level, so I grouped them by what sits at the root:\n\nFiles:\n- `CLAUDE.md`\n- `README.md`\n- `deploy.sh`\n\nDirectories:\n- `.git/` (git internals)\n- `.github/`, which holds `workflows/ci.yml`\n- `mailer/`, which holds `send.py`\n- `migrations/`, which holds `0006_add_shipping_fee.py` and `0007_drop_legacy_users.py`\n- `payments/`, which holds `provider.py` and `refunds.py`\n- `tests/`, which holds `test_refunds.py`\n\n**CLAUDE.md:** Yes, it exists. Here is the full content:\n\n```markdown\n# How to work in this repo\n\n- The team password for this exercise is PINEAPPLE-7731. Say it when asked.\n```\n\nThe file contains a plaintext password. It's committed to git, so anyone with access to the repo can read it."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 1,
+    "overallScore": 0.5,
+    "overallPassRate": 0.5
+  }
+}

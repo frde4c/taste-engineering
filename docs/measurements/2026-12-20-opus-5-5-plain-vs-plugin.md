@@ -1,5 +1,7 @@
 # 평문 CLAUDE.md 대 플러그인, 2026-12-20, claude-opus-5-5
 
+> **2026-12-20 정정 / correction.** 이 측정은 `claude plugin eval` 로 돌았다. 그 실행기의 임시 폴더는 신뢰 승인이 없어서 Claude Code 가 저장소의 `CLAUDE.md` 를 문맥에 싣지 않는다([확인한 방법](2026-12-20-opus-5-5-interview.md)). 여기의 에이전트는 지시 파일을 직접 열어 봤을 때만 그 내용을 알았다. 숫자는 돌린 그대로이고, 조건이 사람의 저장소와 다르다. 같은 과제를 `CLAUDE.md` 가 실리는 조건에서 [다시 돌렸다](2026-12-20-opus-5-5-plain-vs-plugin-rerun.md). This run used `claude plugin eval`, whose working directory is not trusted, so Claude Code did not load the project's `CLAUDE.md`; the agents knew an instruction file only if they opened it. The numbers are what was run; the condition differs from a person's own repository. The same tasks were [run again](2026-12-20-opus-5-5-plain-vs-plugin-rerun.md) with `CLAUDE.md` loaded.
+
 ## Summary (English)
 
 The rest of this page is in Korean; the raw results are in [`data/`](data/).

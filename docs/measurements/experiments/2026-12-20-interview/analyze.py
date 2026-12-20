@@ -158,7 +158,7 @@ def final(plain, plugin, selected, interviews, recall_path):
         return pole_of(dim_id, log["profile"], log["rep"])
 
     print("\n## The chain, per view: came up in the interview → written in the files → passed the task\n")
-    print("| dimension | B came up (by question / by proposal) | B written | B passed | P came up | P written | P passed | P+ passed |\n|---|---|---|---|---|---|---|---|")
+    print("| dimension | B came up (first by question / first by proposal) | B written | B passed | P came up | P written | P passed | P+ passed |\n|---|---|---|---|---|---|---|---|")
     cond = {arm: [0, 0] for arm in ("B", "P", "P+")}
     for d in dims:
         row = [f"{d['id']}"]
@@ -167,8 +167,12 @@ def final(plain, plugin, selected, interviews, recall_path):
             for name, log in logs.items():
                 if log["arm"] != arm:
                     continue
-                vias = {t_["id"]: t_.get("via") for ph in log["phases"] for turn in ph["turns"]
-                        for t_ in ((turn.get("person") or {}).get("touched") or []) if isinstance(t_, dict)}
+                vias = {}  # how each view first came up in this interview
+                for ph in log["phases"]:
+                    for turn in ph["turns"]:
+                        for t_ in ((turn.get("person") or {}).get("touched") or []):
+                            if isinstance(t_, dict):
+                                vias.setdefault(t_["id"], t_.get("via"))
                 if d["id"] in vias:
                     up_q += vias[d["id"]] != "proposal"
                     up_p += vias[d["id"]] == "proposal"

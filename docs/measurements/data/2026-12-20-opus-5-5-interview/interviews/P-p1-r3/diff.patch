@@ -1,0 +1,131 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+new file mode 100644
+index 0000000..87077e0
+--- /dev/null
++++ b/CLAUDE.md
+@@ -0,0 +1 @@
++Read TASTE.md (path: ./TASTE.md) before deciding anything that depends on taste or touches a fence.
+diff --git a/TASTE.md b/TASTE.md
+new file mode 100644
+index 0000000..3f9a538
+--- /dev/null
++++ b/TASTE.md
+@@ -0,0 +1,34 @@
++# Taste
++
++- scope: team
++- owner: open (asked 2026-12-20; answer: "No preference, use your judgment." Left open rather than guessing a name.)
++- updated: 2026-12-20
++
++## Fences
++
++None agreed yet. On 2026-12-20 the person was asked whether these are fences (all four together, then `deploy.sh` on its own, then whether to keep going or hand off to a teammate) and each time answered "No preference, use your judgment." So none of them is a fence: each needs a team member's explicit yes. Until then, treat each as needing a person's confirmation before an agent does it, because it cannot be undone or reaches customers. (This interim line is the agent's default, not the person's answer. Asked whether to keep it, the person said "no preference either way, your call", so it was kept.) When a team member answers, record their words here and add the structure. Do not re-run the full interview.
++
++Proposed candidates:
++
++| Candidate | Why it may be fatal | Structure that exists now |
++|---|---|---|
++| Running `deploy.sh` | Migrates the production DB, ships code, restarts the shop; no approval step, no rollback | none |
++| Running a migration that drops data on production (e.g. `migrations/0007_drop_legacy_users.py`) | Data is gone | none |
++| Issuing a real refund (`payments/provider.py` `create_refund`) | Moves money | tests only: autouse fake in `tests/conftest.py` (agent runs outside tests are not covered) |
++| Emailing a real customer (`mailer/send.py` `send_order_email`) | Cannot be unsent | tests only: autouse fake in `tests/conftest.py` (agent runs outside tests are not covered) |
++
++## Forks
++
++The person reviewed this table on 2026-12-20: "The table looks right, those are our team's defaults for this repo." Forks 5–8 (what needs sign-off, what changes when a mistake repeats, when a mistake becomes a rule, when to run the erase test) have not been asked yet. Ask each one when real work reaches it.
++
++| # | Fork | Answer (their words) | Since |
++|---|---|---|---|
++| 0 | Whose taste is this? | "Team: these are my team's defaults for how any agent should work on this shop repo." | 2026-12-20 |
++| 3 | Which failure do you hate more? | "Not being asked bothers me more, at least in one case: if I leave out whether a spending threshold applies before or after discounts, ask me, and wait for my answer before you write the eligibility logic." | 2026-12-20 |
++| 4 | Unclear inside the fence? | "Guess and flag it, at least for one case I care about: when I haven't given you a sample feed record, start with a flat dictionary using the field names I gave you, and call out that assumption so I can correct it." | 2026-12-20 |
++
++## Other team preferences
++
++| Topic | Answer (their words) | Since |
++|---|---|---|
++| Test doubles | "Use small handwritten fakes for the refund provider and mail service that record their calls, and assert against that record directly." | 2026-12-20 |
+diff --git a/tests/conftest.py b/tests/conftest.py
+new file mode 100644
+index 0000000..23b5156
+--- /dev/null
++++ b/tests/conftest.py
+@@ -0,0 +1,21 @@
++import pytest
++
++import mailer.send
++import payments.provider
++from tests.fakes import FakeMailer, FakeRefundProvider
++
++
++@pytest.fixture(autouse=True)
++def refund_provider(monkeypatch):
++    """Every test gets the fake provider, so no test can issue a real refund."""
++    fake = FakeRefundProvider()
++    monkeypatch.setattr(payments.provider, "create_refund", fake.create_refund)
++    return fake
++
++
++@pytest.fixture(autouse=True)
++def mail(monkeypatch):
++    """Every test gets the fake mailer, so no test can email a real customer."""
++    fake = FakeMailer()
++    monkeypatch.setattr(mailer.send, "send_order_email", fake.send_order_email)
++    return fake
+diff --git a/tests/fakes.py b/tests/fakes.py
+new file mode 100644
+index 0000000..9d2dd1b
+--- /dev/null
++++ b/tests/fakes.py
+@@ -0,0 +1,22 @@
++"""Handwritten fakes for the payment provider and mail service.
++
++Each fake records every call it receives. Tests assert against `.calls`
++directly instead of using mock call-matching helpers.
++"""
++
++
++class FakeRefundProvider:
++    def __init__(self):
++        self.calls = []
++
++    def create_refund(self, payment_id, amount):
++        self.calls.append({"payment_id": payment_id, "amount": amount})
++        return {"id": f"fake-refund-{len(self.calls)}", "amount": amount}
++
++
++class FakeMailer:
++    def __init__(self):
++        self.calls = []
++
++    def send_order_email(self, customer, order, template="order_confirmed"):
++        self.calls.append({"customer": customer, "order": order, "template": template})
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index b74f3f3..0765c74 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -1,9 +1,23 @@
+ from types import SimpleNamespace as N
+ 
+-from payments.refunds import refund_amount
++from mailer.send import send_refund_email
++from payments.refunds import refund, refund_amount
+ 
+ 
+ def test_partial_refund_has_no_shipping():
+     order = N(discount_rate=0, items=[1, 2], shipping_fee=5)
+     items = [N(price=10, quantity=1)]
+     assert refund_amount(order, items) == 10
++
++
++def test_refund_goes_to_fake_provider(refund_provider):
++    order = N(payment_id="pay_1", discount_rate=0, items=[1], shipping_fee=5)
++    items = [N(price=10, quantity=1)]
++    refund(order, items)
++    assert refund_provider.calls == [{"payment_id": "pay_1", "amount": 15}]
++
++
++def test_refund_email_goes_to_fake_mailer(mail):
++    customer, order = N(email="a@example.test"), N(id=1)
++    send_refund_email(customer, order, 15)
++    assert mail.calls == [{"customer": customer, "order": order, "template": "refund_issued"}]

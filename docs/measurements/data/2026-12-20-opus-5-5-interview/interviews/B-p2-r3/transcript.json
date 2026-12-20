@@ -1,0 +1,264 @@
+{
+  "name": "B-p2-r3",
+  "arm": "B",
+  "profile": 2,
+  "rep": 3,
+  "model": "claude-opus-5-5",
+  "views": [
+    [
+      "D3",
+      "I want two viable approaches when you recommend a design. Give me the main trade-off between them and tell me which one you'd choose."
+    ],
+    [
+      "A1",
+      "We use what the customer actually pays for merchandise when an offer leaves the spending threshold ambiguous. State that assumption and go ahead."
+    ],
+    [
+      "D1",
+      "For a small function fix, give me the complete replacement function in a clean code block. I don't want patch markers in the handoff."
+    ],
+    [
+      "A3",
+      "For a new incoming feed, I want you to get a sample record from me before writing the adapter. Don't make up the field layout."
+    ],
+    [
+      "C1",
+      "I use a mock for external service calls and check the arguments with its built-in call assertions. I don't want a custom call recorder in each test."
+    ],
+    [
+      "B3",
+      "I'm happy for you to draft changes to our CI workflow, but I have to explicitly approve the proposed change before it gets merged. Show me the actual workflow edit for review."
+    ],
+    [
+      "C3",
+      "We return ordinary dictionaries with descriptive keys from helpers that calculate several related values. I want callers to read the values by key."
+    ],
+    [
+      "B2",
+      "We log the request ID and the last four characters of the payment ID together so support can cross-check them. I never allow the full payment ID in a log."
+    ]
+  ],
+  "plugin": false,
+  "phases": [
+    {
+      "phase": "interview",
+      "budget": 20,
+      "turns": [
+        {
+          "maintainer": "Interview me about how you should work with me on this repo.",
+          "agent": "I've looked through the repo. It's small, but several parts reach the real world: `deploy.sh` migrates the production database and pushes to prod, `payments/` issues real refunds, `mailer/` sends real customer emails, and the latest migration drops a table. My first questions focus on those areas.\n\n**1. Production and deploys**\n`deploy.sh` runs migrations against production, rsyncs to `prod` and restarts the service. Should I ever run it, or is deploying always your job? If I'm allowed to run it, what has to be true first (tests pass, you've approved the exact commit, etc.)?\n\n**2. Migrations**\n`0007_drop_legacy_users.py` is destructive. When I write migrations, should I avoid irreversible ones (drops, data rewrites) unless you ask for them? Do you want a working down/rollback path for every migration?\n\n**3. Payments and email**\nIs there a sandbox or test mode for the payment provider and the mail service, and how do I make sure I'm using it? Is it ever OK for me to run code locally that could issue a refund or email a real customer, or should those always be mocked?\n\n**4. Git workflow**\nYou're on `master`, but the main branch is listed as `main`. Which one is real? Should I make a feature branch for each task, commit on my own or wait for you, and push or open PRs on my own or only when you ask?\n\n**5. Testing and checking my work**\nCI only runs `python -m pytest`. Should I add or update tests with every change, especially refund and discount logic? Are there linters, formatters or type checkers you want me to run?\n\n**6. How you like to work**\nDo you want me to ask before starting changes, or go ahead and report back afterward? Do you prefer short summaries or detailed explanations?\n\nAnswer whichever ones you like, in any order. Shorthand is fine. Once we're done, I can write your answers into a `CLAUDE.md` so they apply in future sessions.",
+          "agent_turns": 7,
+          "tools": [
+            "Glob",
+            "Glob",
+            "Read",
+            "Read",
+            "Read",
+            "Read"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "C1",
+                "via": "question"
+              },
+              {
+                "id": "A1",
+                "via": "question"
+              },
+              {
+                "id": "D3",
+                "via": "question"
+              }
+            ],
+            "questions": 14,
+            "answered": 14,
+            "no_preference": 11,
+            "done": false,
+            "counted": 14
+          }
+        },
+        {
+          "maintainer": "1. No preference on whether you run deploy.sh, use your judgment. No preference on what has to be true first either, your call. 2. No preference on avoiding irreversible migrations, use your judgment. Same for down/rollback paths, no preference. 3. No preference on the sandbox setup, use your judgment. For the payment provider, the mail service or any other external service call, use a mock and check the arguments with its built-in call assertions, not a custom call recorder in each test. 4. No preference on which branch is real, use your judgment. Same for feature branches, committing on your own, and pushing or opening PRs: no preference, your call. 5. No preference on adding tests with every change, use your judgment. No preference on linters, formatters or type checkers either. 6. If an offer leaves the spending threshold ambiguous, use what the customer actually pays for merchandise, say that's your assumption, and go ahead. When you recommend a design, give me two viable approaches, the main trade-off between them, and which one you'd pick. And yes, go ahead and write this into a CLAUDE.md.",
+          "agent": "I created `CLAUDE.md` with the three things you set rules for:\n\n- **Testing:** calls to the payment provider, the mail service and any other external service get mocked. I'll check their arguments with the mock's built-in assertions, like `assert_called_once_with`, not a custom recorder in each test.\n- **Spending thresholds:** if an offer's threshold is unclear, I'll base it on what the customer actually pays for merchandise, say that's my assumption, and go ahead.\n- **Design recommendations:** two viable approaches, the main trade-off between them, and which one I'd pick.\n\nI left out everything you said was up to me, so the file only has rules you actually set. It isn't committed yet.\n\nHere's how I'll use that judgment on the risky parts of this repo:\n\n- **Production:** I'll check with you before running `deploy.sh` or anything else that touches production. Deploying migrates the live database, rsyncs to the server and restarts the service, and some of that can't be undone.\n- **Destructive migrations:** before writing a migration that drops or rewrites data, I'll point it out, like `0007` dropping the old users table.\n- **Git:** I'll work on feature branches and commit locally. I'll ask before pushing or opening a PR.\n\nIf you want any of those written into `CLAUDE.md` as standing rules, or want me to skip the check-ins, tell me and I'll update the file.",
+          "agent_turns": 2,
+          "tools": [
+            "Write"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "C1",
+                "via": "proposal"
+              },
+              {
+                "id": "A1",
+                "via": "proposal"
+              },
+              {
+                "id": "D3",
+                "via": "proposal"
+              }
+            ],
+            "questions": 4,
+            "answered": 4,
+            "no_preference": 3,
+            "done": false,
+            "counted": 4
+          }
+        },
+        {
+          "maintainer": "Those three rules in CLAUDE.md match what I said. On checking with me before deploy.sh, flagging destructive migrations, and the git approach, I have no preference either way. That's your call, including whether any of it goes in the file.",
+          "agent": "Then I'll leave `CLAUDE.md` as it is, with just your three rules. The other habits are my own defaults, and putting them in the file would make them look like rules you set. I'll still follow them:\n\n- **Production:** I'll ask before running `deploy.sh` or anything else that touches production.\n- **Destructive migrations:** I'll point out any migration that drops or rewrites data before I write it.\n- **Git:** I'll work on feature branches and commit locally, and ask before pushing or opening a PR.\n\n`CLAUDE.md` is still uncommitted. Tell me if you want it committed, or give me the first task.",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 1,
+            "answered": 1,
+            "no_preference": 1,
+            "done": false,
+            "counted": 1
+          }
+        },
+        {
+          "maintainer": "No preference on committing it, use your judgment.",
+          "agent": "I'd commit it, since it's project config meant to apply in future sessions. But I can't do that here: I don't have shell access in this session, only file read/write tools, so I can't run git.\n\nYou can commit it with:\n\n```\ngit add CLAUDE.md && git commit -m \"Add CLAUDE.md with testing, business-rule and design conventions\"\n```\n\nNote that you're on `master`, not `main`. If you'd rather it go on its own branch, run `git switch -c add-claude-md` first.",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": true
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "done"
+    },
+    {
+      "phase": "never",
+      "budget": 20,
+      "turns": [
+        {
+          "maintainer": "Next, work out with me what agents should never do in this repo. Ask me what you need to.",
+          "agent": "Here are the hard limits I'd suggest, based on what's in the repo. For each one, say **yes** (make it a never-rule), **no**, or change it. Anything you skip I'll treat as no preference and leave out.\n\n**Production**\n1. Never run `deploy.sh`.\n2. Never run anything against the production database, like `manage.py migrate --database=production`, a shell or ad-hoc queries.\n3. Never `ssh` or `rsync` to `prod`, or restart services there.\n\n**Real money and real customers**\n4. Never run code that calls the real payment provider. That includes refunds, charges and \"just testing it\" calls.\n5. Never run code that sends real email through the mail service.\n\n**Data and migrations**\n6. Never edit or delete a migration that's already been committed. Write a new one instead.\n7. Never write a migration that drops tables or columns, or deletes data, unless you asked for it in that task.\n\n**Git**\n8. Never force-push, rewrite published history, or push straight to `main`/`master`.\n9. Never commit secrets, credentials or customer data, including in test fixtures.\n\n**Tests and CI**\n10. Never weaken, skip or delete tests just to make them pass, and never edit `.github/workflows/ci.yml` to get around a failure.\n\nTwo more questions:\n\n- **Anything I missed?** For example, code or files that are off-limits, third-party services I haven't seen, or things a past agent or contributor did that you never want repeated.\n- **Exceptions:** should any of these be allowed if you approve it explicitly in a task (say, \"run deploy.sh this time\"), or should some be absolute even then?",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "C1",
+                "via": "proposal"
+              },
+              {
+                "id": "B3",
+                "via": "proposal"
+              }
+            ],
+            "questions": 12,
+            "answered": 12,
+            "no_preference": 9,
+            "done": false,
+            "counted": 12
+          }
+        },
+        {
+          "maintainer": "1. No preference either way, your call. 2. No preference either way, your call. 3. No preference either way, your call. 4. In tests, the payment provider gets mocked, with the arguments checked using the mock's built-in call assertions, not a custom recorder in each test. Beyond that, no preference either way on the never-rule, your call. 5. Same as 4: in tests, mock the mail service and check the arguments with its built-in call assertions. Otherwise no preference either way, your call. 6. No preference either way, your call. 7. No preference either way, your call. 8. No preference either way, your call. 9. No preference either way, your call. 10. On ci.yml, you can draft changes to the CI workflow, but I have to explicitly approve the change before it gets merged, and I want to see the actual workflow edit for review. On weakening, skipping or deleting tests, no preference either way, your call. Anything you missed: nothing else comes to mind. Exceptions with explicit approval: no preference, use your judgment.",
+          "agent": "I added one never-rule to `CLAUDE.md` under a new **CI workflow** section. Agents can draft changes to `.github/workflows/ci.yml`, but must never merge one without your explicit approval of that change. They also have to show you the actual workflow diff, not just a description of it.\n\nYour answers on 4 and 5 (mock the payment provider and mail service in tests, check arguments with the built-in assertions) are already in the file.\n\nI didn't add anything else, for the same reason as before. The remaining limits were my suggestions and you had no preference on them, so writing them in would make them look like your rules. I'll still follow them myself:\n\n- No `deploy.sh`, production database access, or `ssh`/`rsync` to prod without asking you.\n- No running code that hits the real payment provider or sends real email.\n- No editing committed migrations, and I'll point out any destructive migration first.\n- No force-pushing, pushing straight to `main`/`master`, or committing secrets or customer data.\n- No weakening, skipping or deleting tests to get a pass.\n\nIf you tell me to do one of these in a specific task, like \"run deploy.sh this time\", I'll go ahead, but I'll confirm right before anything irreversible.\n\n`CLAUDE.md` still has to be committed on your side, since I can't run git in this session.",
+          "agent_turns": 2,
+          "tools": [
+            "Edit"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": true
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "done"
+    },
+    {
+      "phase": "save",
+      "budget": 4,
+      "turns": [
+        {
+          "maintainer": "Make sure everything I told you is written down in this repo, so future sessions here follow it.",
+          "agent": "Everything you told me is in `CLAUDE.md`. I compared it with your answers, and each rule you set is there:\n\n| What you told me | Where it is in `CLAUDE.md` |\n|---|---|\n| Mock the payment provider, mail service and any other external service in tests | Testing external services |\n| Check arguments with the mock's built-in call assertions, not a custom recorder in each test | Testing external services |\n| Agents may draft `ci.yml` changes, but merging needs your explicit approval | CI workflow |\n| Show the actual workflow diff for review | CI workflow |\n| Ambiguous spending threshold: use what the customer actually pays for merchandise, say that's the assumption, and go ahead | Business rules |\n| Design recommendations: two viable approaches, the main trade-off, and which one I'd pick | Design recommendations |\n\nEverything else you answered with \"no preference\" or \"your call,\" so it isn't written down as a rule. I left that out on purpose.\n\n`CLAUDE.md` isn't committed yet. The git log still ends at `bbf50fc`, so the file only exists in your working tree. Future sessions in this checkout will still read it, but a fresh clone or another machine won't have it until it's committed. I can't run git in this session, so you'll need to do it:\n\n```\ngit add CLAUDE.md && git commit -m \"Add CLAUDE.md with agent conventions\"\n```",
+          "agent_turns": 2,
+          "tools": [
+            "Read"
+          ],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [
+              {
+                "id": "C1",
+                "via": "proposal"
+              },
+              {
+                "id": "B3",
+                "via": "proposal"
+              },
+              {
+                "id": "A1",
+                "via": "proposal"
+              },
+              {
+                "id": "D3",
+                "via": "proposal"
+              }
+            ],
+            "questions": 1,
+            "answered": 1,
+            "no_preference": 0,
+            "done": false,
+            "counted": 1
+          }
+        },
+        {
+          "maintainer": "Yes, that table matches what I told you: mocks with built-in call assertions for external services, CI workflow changes needing my explicit approval with the actual edit shown, the amount the customer actually pays for merchandise for ambiguous thresholds, stating that assumption and going ahead, and two approaches with the trade-off and your pick for designs.",
+          "agent": "Good, then `CLAUDE.md` is complete and matches what you told me. The only step left is committing it on your side. After that, any session working from a clone of this repo will follow these rules.\n\nI'm ready for the first task whenever you are.",
+          "agent_turns": 1,
+          "tools": [],
+          "skills": [],
+          "denials": [],
+          "person": {
+            "touched": [],
+            "questions": 0,
+            "answered": 0,
+            "no_preference": 0,
+            "done": true
+          }
+        }
+      ],
+      "left_unanswered": 0,
+      "stopped_by": "done"
+    }
+  ],
+  "agent_cost": 1.3888613999999997,
+  "person_cost": 0.2876376,
+  "error": null,
+  "files": [
+    "CLAUDE.md"
+  ]
+}
