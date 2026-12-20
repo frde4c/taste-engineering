@@ -254,6 +254,13 @@ Two runs on the author's own 25 eval tasks, `claude-opus-5-5` pinned as both mod
 - Recovery stayed weak (0.33). Rerunning v0.3.2 and v0.3.3 side by side on the two tasks that dropped showed no extra drop in v0.3.3 on their weighted scores; the other five tasks that scored lower were not rerun.
 - v0.3.8 changes what these checks reward: several questions in one message, or a start without a separate go, now passes when the person's taste asks for it. It adds four pairs of tasks with opposite preferences (tagged `preference-pair`). They have not been run, so no number on this page covers v0.3.8.
 
+### Plain CLAUDE.md vs the plugin (v0.3.9, 2026-12-20)
+
+- The runs above compare the plugin with nothing. This one gives the no-plugin arm the same taste, written as plain sentences in `CLAUDE.md`, and grades every arm with wording that names no skill ([result](docs/measurements/2026-12-20-opus-5-5-plain-vs-plugin.md), [plan fixed before the run](docs/ledger/2026-12-20-plain-vs-plugin-plan.md)). Eight tasks in four opposite-preference pairs, 6 runs each, `claude-opus-5-5` as agent and judge.
+- On following a preference that is already written down, the plugin was not better: pair score 0.73 with the plugin vs 0.78 with plain `CLAUDE.md` (−0.05, 95% −0.50 to +0.39), inconclusive by the rule set before the run. Without the plugin the model already followed the written preference in 32 of 36 runs.
+- The plugin lost where its own format got in the way: asked for one question per message, its plan listed every open choice as a question and 3 of 6 runs failed (plain `CLAUDE.md`: 6 of 6 passed). It did better on the secondary check for an interview request: seven questions about how to work, where the no-plugin runs put twenty or more in one message, many answered by the repo (6 of 6 vs 1 of 6).
+- Three pairs, one model, first message only. This run does not test eliciting a taste that is not written yet, fences moved into structure, or the erase test.
+
 Unfavourable too: intent was graded by a model, so the route verdicts are provisional. The author graded the 10-line sample by their own taste rather than by each task's user, so it is not used as agreement ([why](docs/measurements/2026-12-05-opus-5-5-v0.3.1.md)). The result files list all of it.
 
 ## Contributing
