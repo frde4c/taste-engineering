@@ -2,7 +2,7 @@
 
 - scope: this repository
 - owner: the maintainer (frde4c)
-- updated: 2026-12-05
+- updated: 2026-12-20
 - source: answers come from [docs/answers/author.md](docs/answers/author.md), in the author's words. Anything not answered there is `open`.
 
 ## Fences
@@ -27,4 +27,4 @@
 | 5 | What must I check with you first? | 누가 시작했는가. 사람이 시킨 일은 끝까지, 에이전트가 스스로 시작한 일 중 되돌리기 어려운 것만 확인. 명시적으로 지정하면 운영 배포·마이그레이션·환불·메일·API 키 다 접근 가능하다. 그 자체로 에이전트가 하면 안 되는 건 없다 | 2026-12-04, 2026-12-05 |
 | 6 | Same mistake again: what changes? | 대부분은 사람 사이에서 의도가 덜 넘어온 문제였다 | 2026-12-04 |
 | 7 | How many repeats before a record becomes a rule? | 룰을 만들면 정답이 생긴다. 결정은 취향과 책임이라 정답이 존재하지 않는다 | 2026-12-04 |
-| 8 | When do route instructions get deleted? | 지우기 실험은 가치가 있다. 다만 "강한 모델"의 정의부터 필요하다. 적용 모델은 항상 프론티어 모델 기준. 채점도 프론티어 최상위 모델로 | 2026-12-04 |
+| 8 | When do route instructions get deleted? | 지우기 실험은 가치가 있다. 다만 "강한 모델"의 정의부터 필요하다. 적용 모델은 항상 프론티어 모델 기준. 채점도 프론티어 최상위 모델로. 이 저장소의 실험은 따로 말하지 않으면 claude-opus-5-5 로 돌리고 채점한다(2026-12-20) | 2026-12-04, 2026-12-20 |
